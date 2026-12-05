@@ -14,10 +14,7 @@
   "medium": "Medium",
   "timeLeft": "Time left",
   "genres": "Genres",
-  "synopsis": "Synopsis",
   "bookCharacteristics": "Book Characteristics",
-  "mood": "Mood",
-  "contentWarnings": "Content Warnings",
   "category": "Category",
   "editions": "Editions",
   "communityStatistics": "Community Statistics",
@@ -32,7 +29,6 @@
   "playerPerspectives": "Player Perspectives",
   "gameEngine": "Game Engine",
   "platforms": "Platforms",
-  "medias": "Medias",
   "movieCharacteristics": "Movie Characteristics",
   "runtime": "Runtime",
   "revenue": "Revenue",
@@ -140,14 +136,6 @@
     "rumored": "Rumored"
   },
   "availability": "Availability",
-  "ageRating": {
-    "G": "G - All Ages",
-    "PG": "PG - Children",
-    "PG13": "PG-13 - Teens 13 or older",
-    "R": "R - 17+ (violence & profanity)",
-    "RPlus": "R+ - Mild Nudity",
-    "Rx": "Rx - Hentai"
-  },
   "seasons": {
     "summer": "Summer",
     "winter": "Winter",
@@ -276,10 +264,8 @@
   "creditCount_other": "{{count}} credits",
   "yearsOld_one": "{{count}} year old",
   "yearsOld_other": "{{count}} years old",
-  "company": "Company",
   "companyAbout": "About",
   "founded": "Founded",
-  "headquarters": "Headquarters",
   "catalog": "Catalog",
   "searchTitles": "Search titles",
   "noTitlesFound": "No titles found",
@@ -310,7 +296,6 @@
   "editionPageCount_other": "{{count}} pages",
   "protonDb": {
     "noSummary": "No compatibility summary available.",
-    "loadError": "Could not load ProtonDB data. Try again or open ProtonDB.",
     "tier": "Tier",
     "score": "Score",
     "deck": {

@@ -14,10 +14,7 @@
   "medium": "Médio",
   "timeLeft": "Tempo restante",
   "genres": "Géneros",
-  "synopsis": "Sinopse",
   "bookCharacteristics": "Características do Livro",
-  "mood": "Humor",
-  "contentWarnings": "Alertas de conteúdo",
   "category": "Categoria",
   "editions": "Edições",
   "communityStatistics": "Estatísticas da Comunidade",
@@ -32,7 +29,6 @@
   "playerPerspectives": "Perspectivas do Jogador",
   "gameEngine": "Motor De Jogo",
   "platforms": "Plataformas",
-  "medias": "Medias",
   "movieCharacteristics": "Características do Filme",
   "runtime": "Duração",
   "revenue": "Receita",
@@ -140,14 +136,6 @@
     "rumored": "Rumorizado"
   },
   "availability": "Disponibilidade",
-  "ageRating": {
-    "G": "G - Todas as idades",
-    "PG": "PG - Crianças",
-    "PG13": "PG-13 - Adolescentes de 13 anos ou mais",
-    "R": "R - 17+ (violência e profanidade)",
-    "RPlus": "R+ - Nudez Suave",
-    "Rx": "Rx - Hentai"
-  },
   "seasons": {
     "summer": "Verão",
     "winter": "Inverno",
@@ -276,10 +264,8 @@
   "creditCount_other": "{{count}} créditos",
   "yearsOld_one": "{{count}} ano",
   "yearsOld_other": "{{count}} anos",
-  "company": "Empresa",
   "companyAbout": "Acerca",
   "founded": "Fundado a",
-  "headquarters": "Sede",
   "catalog": "Catálogo",
   "searchTitles": "Pesquisar títulos",
   "noTitlesFound": "Nenhum título encontrado",
@@ -309,16 +295,15 @@
   "editionPageCount_one": "{{count}} página",
   "editionPageCount_other": "{{count}} páginas",
   "protonDb": {
-    "noSummary": "No compatibility summary available.",
-    "loadError": "Could not load ProtonDB data. Try again or open ProtonDB.",
-    "tier": "Tier",
-    "score": "Score",
+    "noSummary": "Nenhum resumo de compatibilidade disponível.",
+    "tier": "Categoria",
+    "score": "Pontuação",
     "deck": {
-      "verified": "Verified",
-      "playable": "Playable",
-      "unsupported": "Unsupported",
-      "unknown": "Unknown",
-      "unavailable": "Unavailable"
+      "verified": "Verificado",
+      "playable": "Jogável",
+      "unsupported": "Não suportado",
+      "unknown": "Desconhecido",
+      "unavailable": "Não disponível"
     }
   }
 }

@@ -3,6 +3,7 @@ FROM oven/bun:1 AS build
 WORKDIR /app
 
 COPY package.json bun.lock ./
+COPY patches ./patches
 RUN bun install --frozen-lockfile
 
 COPY . .
@@ -19,6 +20,7 @@ WORKDIR /app
 ENV NODE_ENV=production
 
 COPY --from=build /app/package.json /app/bun.lock ./
+COPY --from=build /app/patches ./patches
 RUN bun install --frozen-lockfile --production
 
 COPY --from=build /app/dist ./dist

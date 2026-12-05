@@ -1,0 +1,18 @@
+diff --git a/dist/swapy.js b/dist/swapy.js
+index c73b1d8bed6923e0d649c38f7ec3ed5e1573b337..1a7b3882dcf4d11beb9ad62d61de5cf1676f3750 100644
+--- a/dist/swapy.js
++++ b/dist/swapy.js
+@@ -302,7 +302,12 @@ function Yt(t) {
+ function Q(t) {
+   let e = "unread", n, o, l, i, d, u, a, h, c, s, f;
+   function y() {
+-    n = t.currentTransform(), o = Lt(t.el()), l = Yt(t.el()), f = ct(t.el()).map(({ parent: I, children: E }) => ({
++    n = t.currentTransform(), o = z(t.el().getBoundingClientRect()), l = (() => {
++      const E = t.el().parentElement;
++      if (!E) return Yt(t.el());
++      const p = J(E), w = E.getBoundingClientRect();
++      return { x: p.x - w.left, y: p.y - w.top };
++    })(), f = ct(t.el()).map(({ parent: I, children: E }) => ({
+       parent: {
+         el: I,
+         initialRect: z(I.getBoundingClientRect())

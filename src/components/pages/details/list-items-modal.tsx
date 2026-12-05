@@ -4,6 +4,8 @@ import { Image } from "@unpic/react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { ListItemCard } from "@/components/pages/details/list-item-card";
+import { SortableListItems } from "@/components/pages/details/sortable-list-items";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,9 +20,9 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
-import { useDeleteList, useListItems, useRemoveItemFromList, useUpdateList } from "@/hooks/list";
+import { useDeleteList, useListItems, useRemoveItemFromList, useReorderListItems, useUpdateList } from "@/hooks/list";
 import type { ApiTypes } from "@/lib/api.ts";
-import { LIST_TYPE_LABEL_KEY, listItemToLink } from "@/lib/utils/list-item";
+import { LIST_TYPE_LABEL_KEY } from "@/lib/utils/list-item";
 import { useInfiniteScroll } from "@/lib/utils/useInfiniteScroll";
 
 interface ListItemsModalProps {
@@ -45,6 +47,7 @@ export function ListItemsModal({ group, open, onOpenChange, editable = false }: 
   const updateList = useUpdateList(activeList.id);
   const deleteList = useDeleteList(activeList.id);
   const removeItem = useRemoveItemFromList(activeList);
+  const reorderItems = useReorderListItems(activeList.id);
 
   useEffect(() => {
     if (!open) {
@@ -109,6 +112,12 @@ export function ListItemsModal({ group, open, onOpenChange, editable = false }: 
     });
   }
 
+  function handleReorder(listItemIds: string[]) {
+    reorderItems.mutate(listItemIds, {
+      onError: () => toast.error(t("user:error")),
+    });
+  }
+
   const itemsGrid = itemsQuery.isLoading ? (
     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
       <CardSkeletons />
@@ -116,42 +125,30 @@ export function ListItemsModal({ group, open, onOpenChange, editable = false }: 
   ) : items.length === 0 ? (
     <p className="text-muted-foreground">{t("library:noItems")}</p>
   ) : (
-    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-      {items.map((item) => {
-        const link = listItemToLink(item);
-        if (!link) return null;
+    <>
+      {editable ? (
+        <SortableListItems
+          items={items}
+          removing={removeItem.isPending}
+          onRemove={handleRemoveItem}
+          onReorder={handleReorder}
+        />
+      ) : (
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          {items.map((item) => (
+            <ListItemCard key={item.id} item={item} />
+          ))}
+        </div>
+      )}
 
-        return (
-          <div key={item.id} className="space-y-2">
-            <div className="relative rounded-lg border border-border overflow-hidden aspect-3/4 group">
-              <div
-                className="absolute inset-0 bg-cover bg-center transition-all duration-300 group-hover:opacity-80"
-                style={{ backgroundImage: `url("${link.image ?? "/placeholder/cover.webp"}")` }}
-              />
-              <Link to={link.to} params={{ slug: link.slug }} className="absolute inset-0" />
-              {editable && (
-                <button
-                  type="button"
-                  disabled={removeItem.isPending}
-                  onClick={() => handleRemoveItem(item)}
-                  aria-label={t("user:removeItem")}
-                  className="absolute top-2 right-2 z-10 flex size-7 items-center justify-center rounded-full bg-black/60 text-white opacity-0 transition-opacity hover:bg-black/80 group-hover:opacity-100 disabled:opacity-50"
-                >
-                  <Icon icon="lucide:x" className="size-4" />
-                </button>
-              )}
-            </div>
-            <p className="font-bold text-card-foreground hover:text-primary transition-colors line-clamp-2">
-              {link.title}
-            </p>
-          </div>
-        );
-      })}
+      {itemsQuery.isFetchingNextPage && (
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-4">
+          <CardSkeletons length={4} />
+        </div>
+      )}
 
-      {itemsQuery.isFetchingNextPage && <CardSkeletons length={4} />}
-
-      <div ref={sentinelRef} className="col-span-full h-px" />
-    </div>
+      <div ref={sentinelRef} className="h-px" />
+    </>
   );
 
   return (

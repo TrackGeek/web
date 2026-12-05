@@ -65,6 +65,5 @@ export async function registerServiceWorker() {
       refreshing = true;
       window.location.reload();
     });
-  } catch {
-  }
+  } catch {}
 }

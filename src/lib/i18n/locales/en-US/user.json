@@ -41,6 +41,7 @@
   "editList": "Edit list",
   "deleteList": "Delete list",
   "removeItem": "Remove item",
+  "reorderItem": "Drag to reorder",
   "confirmDeleteList": "Are you sure you want to delete this list? This action cannot be undone.",
   "listUpdated": "List updated",
   "listDeleted": "List deleted",

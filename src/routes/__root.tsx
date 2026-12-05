@@ -5,6 +5,7 @@ import { type ReactNode, useEffect } from "react";
 import { Layout } from "@/components/layouts";
 import appCss from "@/global.css?url";
 import { useDataxamasIdentify } from "@/hooks/dataxamas";
+import { useAccountLanguage } from "@/hooks/use-account-language";
 import type { authClient } from "@/lib/auth/client";
 import i18n, { DEFAULT_LANGUAGE, getClientLanguage, isSupportedLanguage, LANGUAGE_TOKEN } from "@/lib/i18n/config";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/utils/json-ld";
@@ -83,6 +84,7 @@ function RootLayout() {
   });
 
   useDataxamasIdentify();
+  useAccountLanguage();
 
   useEffect(() => {
     const observer = new MutationObserver(() => {

@@ -1,13 +1,15 @@
+import { type MarkdownComponents, Markdown as TanStackMarkdown } from "@tanstack/markdown/react";
 import { Link } from "@tanstack/react-router";
 import { memo } from "react";
-import ReactMarkdown, { type Components } from "react-markdown";
-import remarkGfm from "remark-gfm";
 import { cn } from "@/lib/utils";
 import { internalAnilistPath } from "@/lib/utils/anilist-links";
+import { autolinksExtension } from "@/lib/utils/markdown-autolinks";
 
 const linkClassName = "text-primary font-medium underline underline-offset-2 hover:text-primary/80";
 
-const components: Components = {
+const extensions = [autolinksExtension()];
+
+const components: MarkdownComponents = {
   a: ({ children, href }) => {
     const internalPath = internalAnilistPath(href);
 
@@ -38,15 +40,39 @@ const components: Components = {
     <blockquote className="border-l-2 border-border pl-3 text-muted-foreground italic my-1">{children}</blockquote>
   ),
   hr: () => <hr className="border-border my-2" />,
-  h1: ({ children }) => <p className="font-semibold">{children}</p>,
-  h2: ({ children }) => <p className="font-semibold">{children}</p>,
-  h3: ({ children }) => <p className="font-semibold">{children}</p>,
-  h4: ({ children }) => <p className="font-semibold">{children}</p>,
-  h5: ({ children }) => <p className="font-semibold">{children}</p>,
-  h6: ({ children }) => <p className="font-semibold">{children}</p>,
+  h1: ({ children, id }) => (
+    <h1 id={id} className="text-2xl font-bold mt-4 mb-2">
+      {children}
+    </h1>
+  ),
+  h2: ({ children, id }) => (
+    <h2 id={id} className="text-xl font-bold mt-4 mb-2">
+      {children}
+    </h2>
+  ),
+  h3: ({ children, id }) => (
+    <h3 id={id} className="text-lg font-semibold mt-3 mb-1.5">
+      {children}
+    </h3>
+  ),
+  h4: ({ children, id }) => (
+    <h4 id={id} className="text-base font-semibold mt-3 mb-1">
+      {children}
+    </h4>
+  ),
+  h5: ({ children, id }) => (
+    <h5 id={id} className="text-sm font-semibold mt-2 mb-1">
+      {children}
+    </h5>
+  ),
+  h6: ({ children, id }) => (
+    <h6 id={id} className="text-sm font-medium text-muted-foreground mt-2 mb-1">
+      {children}
+    </h6>
+  ),
   img: ({ alt, src }) => (
     <img
-      src={typeof src === "string" ? src : undefined}
+      src={src}
       alt={alt ?? ""}
       loading="lazy"
       referrerPolicy="no-referrer"
@@ -63,9 +89,9 @@ export const Markdown = memo(function Markdown({ children, className }: { childr
         className,
       )}
     >
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+      <TanStackMarkdown extensions={extensions} components={components}>
         {children}
-      </ReactMarkdown>
+      </TanStackMarkdown>
     </div>
   );
 });

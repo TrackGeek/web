@@ -11,10 +11,6 @@ const BASE_BACKOFF_MS = 1000;
 
 const MAX_BACKOFF_MS = 30_000;
 
-/**
- * Safety net: with the capped backoff this spans a few minutes of retrying, long enough for
- * any real outage, while stopping an unforeseen deterministic error from hanging the import.
- */
 const MAX_ATTEMPTS = 10;
 
 class RateLimiter {

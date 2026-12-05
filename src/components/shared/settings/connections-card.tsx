@@ -15,7 +15,6 @@ export function ConnectionsCard() {
   const session = useSession();
   const queryClient = useQueryClient();
 
-  // Shares the cache entry with TwoFactorCard, which reads the same list to detect a password account.
   const accountsQuery = useQuery({
     queryKey: ["accounts"],
     queryFn: async () => {
@@ -31,7 +30,6 @@ export function ConnectionsCard() {
     (accountsQuery.data ?? []).filter((account) => account.providerId !== "credential").map((a) => [a.providerId, a]),
   );
 
-  // The "credential" row counts as a login method too, so it protects an OAuth-only unlink as well.
   const loginMethodCount = accountsQuery.data?.length ?? 0;
 
   function showError(error: { code?: string; message?: string } | null, fallbackKey: string) {
@@ -94,7 +92,6 @@ export function ConnectionsCard() {
 
                   <Tooltip>
                     <TooltipTrigger asChild>
-                      {/* The span keeps the tooltip reachable while the button is disabled. */}
                       <span>
                         <Button
                           type="button"

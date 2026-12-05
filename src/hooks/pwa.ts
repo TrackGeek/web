@@ -73,9 +73,7 @@ export function useInstallPrompt() {
   const dismiss = useCallback(() => {
     try {
       localStorage.setItem(DISMISSED_TOKEN, String(Date.now()));
-    } catch {
-      // storage can be unavailable, dismissal stays session-only
-    }
+    } catch {}
 
     setVisible(false);
   }, []);

@@ -161,7 +161,6 @@
   @apply w-2;
 }
 
-/*Giving the thumb a gradient*/
 ::-webkit-scrollbar-thumb {
   @apply bg-primary;
 }

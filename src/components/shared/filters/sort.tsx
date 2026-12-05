@@ -2,7 +2,6 @@ import { useTranslation } from "react-i18next";
 import type { ContentType } from "@/components/layouts/filters.tsx";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select.tsx";
 
-/** Values must match each provider's `orderBy` enum on the API, which validates them strictly. */
 const SORT_OPTIONS: Record<ContentType, { value: string; labelKey: string }[]> = {
   anime: [
     { value: "score", labelKey: "common:rating" },

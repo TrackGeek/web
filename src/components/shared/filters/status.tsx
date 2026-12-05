@@ -2,11 +2,6 @@ import { useTranslation } from "react-i18next";
 import type { ContentType } from "@/components/layouts/filters.tsx";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select.tsx";
 
-/**
- * Values must match what the search endpoints accept: `TenraiAnimeStatus`, `AnilistMangaStatus`
- * and the raw IGDB `game_status.status` strings. Movies, TV shows and books are omitted because
- * their providers expose no status filter on search.
- */
 const STATUS_OPTIONS: Partial<Record<ContentType, { value: string; labelKey: string }[]>> = {
   anime: [
     { value: "upcoming", labelKey: "library:statusAir.notYetAired" },

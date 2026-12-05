@@ -8,7 +8,6 @@ import type { ApiTypes } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { getGenreLabel, isKnownGenre } from "@/lib/utils/genre-utils.ts";
 
-/** Each provider names the same state differently, so labels are picked per content type. */
 const RELEASE_STATE_LABELS: Record<ApiTypes.ReviewContentType, Partial<Record<ApiTypes.MediaReleaseState, string>>> = {
   anime: {
     Ongoing: "library:statusAir.currentlyAiring",
@@ -63,7 +62,6 @@ export function ProgressFiltersPanel({
   const [genreSearch, setGenreSearch] = useState("");
   const [genresOpen, setGenresOpen] = useState(false);
 
-  // Hardcover ships free-form tags instead of genres, so only recognized ones are offered.
   const genreOptions = useMemo(() => {
     const genres = options?.genres ?? [];
 

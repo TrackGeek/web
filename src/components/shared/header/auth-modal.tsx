@@ -117,7 +117,6 @@ export function AuthModal({ showTrigger = true }: { showTrigger?: boolean }) {
       return;
     }
 
-    // No session yet: the two factor step owns the rest of the flow.
     if (isTwoFactorRedirect(data.data)) {
       passwordForm.reset();
       passwordForm.clearErrors();

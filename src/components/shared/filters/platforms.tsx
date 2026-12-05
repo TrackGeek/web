@@ -2,7 +2,6 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Combobox, ComboboxContent, ComboboxInput, ComboboxItem, ComboboxList } from "@/components/ui/combobox.tsx";
 
-/** IGDB platform names — the API resolves them to slugs before querying. */
 const PLATFORMS = [
   "Nintendo Switch 2",
   "PlayStation 5",

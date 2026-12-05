@@ -39,7 +39,6 @@ export function PasswordCard() {
 
   const session = useSession();
 
-  // Shares the cache entry with ConnectionsCard and TwoFactorCard, which read the same list.
   const accountsQuery = useQuery({
     queryKey: ["accounts"],
     queryFn: async () => {
@@ -64,7 +63,6 @@ export function PasswordCard() {
     toast.error(error?.code ? t(`api:betterAuth.${error.code}`, { defaultValue: t(fallbackKey) }) : t(fallbackKey));
   }
 
-  // better-auth's setPassword has no HTTP route, so a first password goes through the reset email.
   const setPasswordMutation = useMutation({
     mutationFn: async (email: string) => {
       const data = await requestPasswordReset({
@@ -89,7 +87,6 @@ export function PasswordCard() {
       if (data.error) throw data.error;
     },
     onSuccess: async () => {
-      // Revoking the other sessions rotates this one's token, so the cached session goes stale.
       await session.refetch();
 
       changePasswordForm.reset();

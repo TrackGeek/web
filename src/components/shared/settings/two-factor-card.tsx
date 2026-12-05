@@ -113,6 +113,9 @@ export function TwoFactorCard() {
     },
     onSuccess: (data) => {
       setPassword("");
+
+      if (data.method !== "totp") return;
+
       setTotpUri(data.totpURI);
       setBackupCodes(data.backupCodes);
     },

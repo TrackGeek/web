@@ -46,8 +46,8 @@ export function ConnectionsCard() {
   });
 
   const unlinkMutation = useMutation({
-    mutationFn: async ({ providerId, accountId }: { providerId: string; accountId: string }) => {
-      const data = await unlinkAccount({ providerId, accountId });
+    mutationFn: async (accountId: string) => {
+      const data = await unlinkAccount({ accountId });
 
       if (data.error) throw data.error;
     },
@@ -98,9 +98,7 @@ export function ConnectionsCard() {
                           variant="ghost"
                           size="sm"
                           disabled={isPending || isLastMethod}
-                          onClick={() =>
-                            unlinkMutation.mutate({ providerId: provider.id, accountId: account.accountId })
-                          }
+                          onClick={() => unlinkMutation.mutate(account.id)}
                         >
                           <Icon icon={"lucide:unlink"} className="size-4" />
                         </Button>

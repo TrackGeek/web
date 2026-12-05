@@ -3,8 +3,8 @@ import { Link } from "@tanstack/react-router";
 import { Image } from "@unpic/react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Markdown } from "@/components/shared/comments/markdown";
 import { StarRating } from "@/components/shared/star-rating";
+import { TranslatableMarkdown } from "@/components/shared/translatable-markdown";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
 import type { ApiTypes } from "@/lib/api";
@@ -195,7 +195,7 @@ export function ReviewItem({
             {reviewText && (
               <div className="flex flex-col gap-2">
                 <p className="text-md font-semibold text-muted-foreground">{t("feed:summary")}</p>
-                <Markdown className="text-xs sm:text-sm">{reviewText}</Markdown>
+                <TranslatableMarkdown className="text-xs sm:text-sm">{reviewText}</TranslatableMarkdown>
               </div>
             )}
 
@@ -206,13 +206,13 @@ export function ReviewItem({
                     {story && (
                       <div className="flex flex-col gap-2">
                         <p className="text-md font-semibold text-muted-foreground">{t("feed:story")}</p>
-                        <Markdown className="text-xs sm:text-sm">{story}</Markdown>
+                        <TranslatableMarkdown className="text-xs sm:text-sm">{story}</TranslatableMarkdown>
                       </div>
                     )}
                     {notes && (
                       <div className="flex flex-col gap-2">
                         <p className="text-md font-semibold text-muted-foreground">{t("feed:notes")}</p>
-                        <Markdown className="text-xs sm:text-sm">{notes}</Markdown>
+                        <TranslatableMarkdown className="text-xs sm:text-sm">{notes}</TranslatableMarkdown>
                       </div>
                     )}
                   </div>

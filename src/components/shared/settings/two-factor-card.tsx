@@ -14,7 +14,6 @@ import { listAccounts, twoFactor, useSession } from "@/lib/auth/client";
 
 const TOTP_LENGTH = 6;
 
-// The password-backed steps ("enable" and "regenerate") reuse the same password prompt.
 type Prompt = "none" | "enable" | "disable" | "regenerate";
 
 function BackupCodes({ codes }: { codes: string[] }) {
@@ -79,7 +78,6 @@ export function TwoFactorCard() {
 
   const isEnabled = session.data?.user?.twoFactorEnabled === true;
 
-  // Every two factor endpoint requires the account password, which OAuth-only users never set.
   const accountsQuery = useQuery({
     queryKey: ["accounts"],
     queryFn: async () => {
@@ -115,6 +113,9 @@ export function TwoFactorCard() {
     },
     onSuccess: (data) => {
       setPassword("");
+
+      if (data.method !== "totp") return;
+
       setTotpUri(data.totpURI);
       setBackupCodes(data.backupCodes);
     },

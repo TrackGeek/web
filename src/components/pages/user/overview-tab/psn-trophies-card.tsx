@@ -227,10 +227,10 @@ function PsnTitleRow({ title }: { title: ApiTypes.PsnTrophyTitle }) {
 
   return (
     <li className="flex items-center gap-3 py-3 sm:gap-4">
-      <div className="relative h-14 w-24 shrink-0 overflow-hidden rounded-lg bg-muted">
+      <div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-muted">
         <Image
           src={title.iconUrl}
-          width={96}
+          width={56}
           height={56}
           alt=""
           aria-hidden
@@ -239,7 +239,7 @@ function PsnTitleRow({ title }: { title: ApiTypes.PsnTrophyTitle }) {
 
         <Image
           src={title.iconUrl}
-          width={96}
+          width={56}
           height={56}
           alt={title.name}
           objectFit="contain"
@@ -298,7 +298,7 @@ function PsnTrophiesSkeleton() {
 
         {Array.from({ length: 3 }, (_, index) => (
           <div key={index} className="flex items-center gap-4">
-            <Skeleton className="h-14 w-24 shrink-0 rounded-lg" />
+            <Skeleton className="size-14 shrink-0 rounded-lg" />
 
             <div className="flex min-w-0 flex-1 flex-col gap-2">
               <Skeleton className="h-4 w-1/2" />

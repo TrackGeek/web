@@ -2,7 +2,6 @@ import { useTranslation } from "react-i18next";
 import type { ContentType } from "@/components/layouts/filters.tsx";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select.tsx";
 
-/** Values must match the API enums (`TenraiAnimeType`, `AnilistMangaType`). */
 const TYPE_OPTIONS: Partial<Record<ContentType, { value: string; labelKey?: string; label?: string }[]>> = {
   anime: [
     { value: "tv", labelKey: "common:types.tv" },

@@ -62,7 +62,6 @@ interface BookProgress {
   userId: string;
 }
 
-/** Hardcover sends the cover either as a plain URL or as an `{ url }` object. */
 function coverOf(imageUrl: unknown): string | null {
   if (typeof imageUrl === "string") return imageUrl || null;
   if (imageUrl && typeof imageUrl === "object" && "url" in imageUrl) {

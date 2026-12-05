@@ -42,8 +42,6 @@ export function useUnreadNotificationsCount() {
   });
 }
 
-// ["notifications"] is a prefix of the unread-count key, so invalidating it refreshes the list and
-// the header badge in one shot.
 function useNotificationMutation<TVariables>(mutationFn: (variables: TVariables) => Promise<unknown>) {
   const queryClient = useQueryClient();
 

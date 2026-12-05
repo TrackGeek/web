@@ -29,7 +29,6 @@ export function openAuthModal(tab: AuthModalTab = "login") {
   emit();
 }
 
-// Called when a sign-in attempt is answered with a two factor challenge, from any login method.
 export function openAuthModalTwoFactor() {
   state = { ...state, open: true, step: "twoFactor" };
   emit();

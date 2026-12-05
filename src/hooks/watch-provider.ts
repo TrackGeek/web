@@ -37,16 +37,11 @@ export function getStoredWatchRegion() {
   return getBrowserRegion() ?? DEFAULT_WATCH_REGION;
 }
 
-/**
- * The region is kept in localStorage so anonymous visitors keep their choice, and mirrored to the
- * profile whenever the user is signed in so it follows them across devices.
- */
 export function useWatchRegion() {
   const session = useSession();
 
   const profileRegion = session.data?.user?.profile?.watchRegion?.toUpperCase();
 
-  /** Resolved only on the client so the server render and the hydration match. */
   const [region, setRegionState] = useState<string | null>(null);
 
   useEffect(() => {

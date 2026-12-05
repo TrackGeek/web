@@ -92,16 +92,10 @@ export function useFollowingActivities(enabled = true) {
 
 interface ToggleActivityReactionArgs {
   activityId: string;
-  /** The current user's existing reaction on this activity, if any. */
   currentReaction?: ApiTypes.ActivityReaction;
   emoji: string;
 }
 
-/**
- * Toggles the current user's emoji reaction on an activity. One reaction per user
- * (DB unique constraint): clicking the same emoji removes it, a different emoji
- * replaces it (delete old, then create new).
- */
 export function useToggleActivityReaction(queryKey: QueryKey) {
   const queryClient = useQueryClient();
 

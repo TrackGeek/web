@@ -35,7 +35,7 @@ export function QuickStatusButtons({ buttons }: QuickStatusButtonsProps) {
           disabled={btn.disabled}
           onClick={btn.onClick}
           className={cn(
-            "size-full flex flex-col items-center justify-between p-4 rounded-xl border-2 transition-all duration-300 bg-card disabled:opacity-50",
+            "w-full h-auto self-stretch flex flex-col items-center justify-between p-4 rounded-xl border-2 transition-all duration-300 bg-card disabled:opacity-50",
             btn.hoverBorder,
             btn.hoverBg,
             btn.isActive ? (btn.activeClass ?? "border-primary bg-primary/20") : "border-border",

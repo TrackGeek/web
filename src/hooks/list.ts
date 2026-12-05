@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { type InfiniteData, useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { type ApiTypes, api, apiEndpoints } from "@/lib/api.ts";
 import { buildRemoveItemRequest } from "@/lib/utils/list-item";
 
@@ -79,5 +79,40 @@ export function useRemoveItemFromList(list: ApiTypes.List) {
       queryClient.invalidateQueries({ queryKey: ["listItems", list.id] });
       queryClient.invalidateQueries({ queryKey: ["lists"] });
     },
+  });
+}
+
+export function useReorderListItems(listId: string) {
+  const queryClient = useQueryClient();
+  const queryKey = ["listItems", listId];
+
+  return useMutation({
+    mutationFn: (listItemIds: string[]) =>
+      api.patch(apiEndpoints.reorderListItems(listId), { listItemIds } satisfies ApiTypes.ReorderListItemsRequest),
+    onMutate: async (listItemIds) => {
+      await queryClient.cancelQueries({ queryKey });
+      const previous = queryClient.getQueryData<InfiniteData<ApiTypes.GetItemsByListIdResponse["listItems"]>>(queryKey);
+
+      queryClient.setQueryData<InfiniteData<ApiTypes.GetItemsByListIdResponse["listItems"]>>(queryKey, (data) => {
+        if (!data) return data;
+
+        const byId = new Map(data.pages.flatMap((page) => page.items).map((item) => [item.id, item]));
+        const ordered = listItemIds.flatMap((id) => byId.get(id) ?? []);
+        let offset = 0;
+
+        return {
+          ...data,
+          pages: data.pages.map((page) => {
+            const items = ordered.slice(offset, offset + page.items.length);
+            offset += page.items.length;
+            return { ...page, items };
+          }),
+        };
+      });
+
+      return { previous };
+    },
+    onError: (_error, _ids, context) => queryClient.setQueryData(queryKey, context?.previous),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["lists"] }),
   });
 }

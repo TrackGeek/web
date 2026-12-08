@@ -381,6 +381,7 @@ export namespace ApiTypes {
       timezone: string;
       animeMangaTitleLanguage: "romaji" | "native" | "english";
       defaultSearchType: ContentType;
+      showChatPresence: boolean;
       about: string;
       bannerUrl: string;
       avatarUrl: string;
@@ -1463,6 +1464,157 @@ export namespace ApiTypes {
   export interface GetWatchProviderRegionsResponse {
     regions: WatchProviderRegion[];
   }
+
+  export type MessageType = "Text" | "Sticker" | "Image";
+  export type MessageDeletedBy = "Author" | "Admin";
+  export type ReportTargetType = "User" | "Message" | "Comment";
+  export type ReportStatus = "Pending" | "Resolved" | "Dismissed";
+  export type ReportReason = "Spam" | "Harassment" | "HateSpeech" | "Inappropriate" | "Other";
+
+  export interface ChatUser {
+    id: string;
+    name: string;
+    username: string;
+    profile: { avatarUrl: string | null; avatarFrame: string | null; title: string | null } | null;
+  }
+
+  export type PresenceStatus = "online" | "away" | "offline";
+
+  export type PresenceState = { status: PresenceStatus; lastSeenAt: string | null } | { hidden: true };
+
+  export interface GetPresencesResponse {
+    presences: Record<string, PresenceState>;
+  }
+
+  export type ChatFriend = ChatUser & { presence: PresenceState };
+
+  export interface ChatMessage {
+    id: string;
+    conversationId: string;
+    senderId: string | null;
+    type: MessageType;
+    content: string | null;
+    imageWidth: number | null;
+    imageHeight: number | null;
+    deletedAt: string | null;
+    deletedBy: MessageDeletedBy | null;
+    createdAt: string;
+  }
+
+  export interface AdminChatMessage extends ChatMessage {
+    deletedByUserId?: string | null;
+  }
+
+  export interface ChatConversation {
+    id: string;
+    otherUser: ChatUser | null;
+    otherUserPresence: PresenceState;
+    otherUserLastReadAt: string | null;
+    lastMessage: ChatMessage | null;
+    lastMessageAt: string | null;
+    unreadCount: number;
+  }
+
+  export interface AdminChatConversation {
+    id: string;
+    userA: ChatUser | null;
+    userB: ChatUser | null;
+    lastMessage: AdminChatMessage | null;
+    lastMessageAt: string | null;
+    messagesCount: number;
+    createdAt: string;
+  }
+
+  export interface CursorPage<T> {
+    items: T[];
+    nextCursor: string | null;
+    hasNextPage: boolean;
+  }
+
+  export interface GetChatFriendsResponse {
+    friends: ChatFriend[];
+  }
+
+  export interface GetChatConversationsResponse {
+    conversations: PaginatedResponse<ChatConversation>;
+  }
+
+  export interface StartChatConversationResponse {
+    conversation: ChatConversation;
+  }
+
+  export type ChatMessagesPage = CursorPage<ChatMessage> & {
+    otherUser: ChatUser | null;
+    otherUserPresence: PresenceState;
+    otherUserLastReadAt: string | null;
+  };
+
+  export interface GetChatMessagesResponse {
+    messages: CursorPage<ChatMessage>;
+    otherUser: ChatUser | null;
+    otherUserPresence: PresenceState;
+    otherUserLastReadAt: string | null;
+  }
+
+  export interface SendChatMessageResponse {
+    message: ChatMessage;
+  }
+
+  export interface GetAdminChatConversationsResponse {
+    conversations: PaginatedResponse<AdminChatConversation>;
+  }
+
+  export interface AdminChatConversationSummary {
+    id: string;
+    lastMessageAt: string | null;
+    createdAt: string;
+    userA: ChatUser | null;
+    userB: ChatUser | null;
+  }
+
+  export interface GetAdminChatMessagesResponse {
+    conversation: AdminChatConversationSummary;
+    messages: CursorPage<AdminChatMessage>;
+  }
+
+  export interface AdminReport {
+    id: string;
+    targetType: ReportTargetType;
+    reason: ReportReason;
+    details: string | null;
+    status: ReportStatus;
+    createdAt: string;
+    resolvedAt: string | null;
+    resolutionNote: string | null;
+    reporterId: string | null;
+    reportedUserId: string | null;
+    reporter: ChatUser | null;
+    reportedUser: ChatUser | null;
+    messageId: string | null;
+    resolvedById: string | null;
+    updatedAt: string;
+    message: AdminChatMessage | null;
+    commentId: string | null;
+    comment: { id: string; content: string; type: CommentType; profileId: string | null; createdAt: string } | null;
+    contentSnapshot: string | null;
+  }
+
+  export interface GetAdminReportsResponse {
+    reports: PaginatedResponse<AdminReport>;
+  }
+
+  export interface CreateReportInput {
+    targetType: ReportTargetType;
+    targetId: string;
+    reason: ReportReason;
+    details?: string;
+  }
+
+  export interface UpdateReportInput {
+    status: Exclude<ReportStatus, "Pending">;
+    resolutionNote?: string;
+    removeContent?: boolean;
+  }
 }
 
 export const apiEndpoints = {
@@ -1638,4 +1790,20 @@ export const apiEndpoints = {
   markNotificationAsRead: (notificationId: string) => `/notifications/${notificationId}/read`,
   markNotificationAsUnread: (notificationId: string) => `/notifications/${notificationId}/read`,
   deleteNotification: (notificationId: string) => `/notifications/${notificationId}`,
+  getChatFriends: "/chat/friends",
+  getChatConversations: "/chat/conversations",
+  getPresences: "/presence",
+  startChatConversation: "/chat/conversations",
+  getChatMessages: (conversationId: string) => `/chat/conversations/${conversationId}/messages`,
+  sendChatMessage: (conversationId: string) => `/chat/conversations/${conversationId}/messages`,
+  sendChatImage: (conversationId: string) => `/chat/conversations/${conversationId}/images`,
+  deleteChatMessage: (messageId: string) => `/chat/messages/${messageId}`,
+  markChatConversationRead: (conversationId: string) => `/chat/conversations/${conversationId}/read`,
+  createReport: "/report",
+  getAdminChatConversations: "/admin/chat/conversations",
+  getAdminChatMessages: (conversationId: string) => `/admin/chat/conversations/${conversationId}/messages`,
+  adminDeleteChatMessage: (messageId: string) => `/admin/chat/messages/${messageId}`,
+  getAdminReports: "/admin/reports",
+  updateAdminReport: (reportId: string) => `/admin/reports/${reportId}`,
+  adminDeleteComment: (commentId: string) => `/admin/comments/${commentId}`,
 };

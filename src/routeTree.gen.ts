@@ -47,6 +47,7 @@ import { Route as SitemapChar123sectionChar125DotxmlRouteImport } from './routes
 import { Route as TvIndexRouteImport } from './routes/tv/index'
 import { Route as TvSlugRouteImport } from './routes/tv/$slug'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
+import { Route as AuthenticatedAdminDashboardRouteImport } from './routes/_authenticated/admin/dashboard'
 import { Route as AuthenticatedAdminReportsRouteImport } from './routes/_authenticated/admin/reports'
 import { Route as AuthenticatedMessagesIndexRouteImport } from './routes/_authenticated/messages/index'
 import { Route as AuthenticatedMessagesConversationIdRouteImport } from './routes/_authenticated/messages/$conversationId'
@@ -85,6 +86,8 @@ import { Route as TvUpcomingIndexRouteImport } from './routes/tv/upcoming/index'
 import { Route as UserUsernameIndexRouteImport } from './routes/user/$username/index'
 import { Route as AuthenticatedAdminChatsIndexRouteImport } from './routes/_authenticated/admin/chats.index'
 import { Route as AuthenticatedAdminChatsConversationIdRouteImport } from './routes/_authenticated/admin/chats.$conversationId'
+import { Route as AuthenticatedAdminUsersIndexRouteImport } from './routes/_authenticated/admin/users.index'
+import { Route as AuthenticatedAdminUsersUserIdRouteImport } from './routes/_authenticated/admin/users.$userId'
 import { Route as AuthenticatedDonateErrorIndexRouteImport } from './routes/_authenticated/donate/error/index'
 import { Route as AuthenticatedDonateSuccessIndexRouteImport } from './routes/_authenticated/donate/success/index'
 import { Route as AuthenticatedSettingsImportAnilistRouteImport } from './routes/_authenticated/settings_.import.anilist'
@@ -285,6 +288,12 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const AuthenticatedAdminDashboardRoute =
+  AuthenticatedAdminDashboardRouteImport.update({
+    id: '/dashboard',
+    path: '/dashboard',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminReportsRoute =
   AuthenticatedAdminReportsRouteImport.update({
     id: '/reports',
@@ -482,6 +491,18 @@ const AuthenticatedAdminChatsConversationIdRoute =
     path: '/chats/$conversationId',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminUsersIndexRoute =
+  AuthenticatedAdminUsersIndexRouteImport.update({
+    id: '/users/',
+    path: '/users/',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminUsersUserIdRoute =
+  AuthenticatedAdminUsersUserIdRouteImport.update({
+    id: '/users/$userId',
+    path: '/users/$userId',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedDonateErrorIndexRoute =
   AuthenticatedDonateErrorIndexRouteImport.update({
     id: '/donate/error/',
@@ -571,6 +592,7 @@ export interface FileRoutesByFullPath {
   '/manga/': typeof MangaIndexRoute
   '/movie/': typeof MovieIndexRoute
   '/tv/': typeof TvIndexRoute
+  '/admin/dashboard': typeof AuthenticatedAdminDashboardRoute
   '/admin/reports': typeof AuthenticatedAdminReportsRoute
   '/messages/$conversationId': typeof AuthenticatedMessagesConversationIdRoute
   '/replay/2026': typeof RewindReplay2026Route
@@ -609,6 +631,7 @@ export interface FileRoutesByFullPath {
   '/tv/upcoming/': typeof TvUpcomingIndexRoute
   '/user/$username/': typeof UserUsernameIndexRoute
   '/admin/chats/$conversationId': typeof AuthenticatedAdminChatsConversationIdRoute
+  '/admin/users/$userId': typeof AuthenticatedAdminUsersUserIdRoute
   '/settings/import/anilist': typeof AuthenticatedSettingsImportAnilistRoute
   '/settings/import/backloggd': typeof AuthenticatedSettingsImportBackloggdRoute
   '/settings/import/myanimelist': typeof AuthenticatedSettingsImportMyanimelistRoute
@@ -616,6 +639,7 @@ export interface FileRoutesByFullPath {
   '/settings/import/trakt': typeof AuthenticatedSettingsImportTraktRoute
   '/api/og/user/$username': typeof ApiOgUserUsernameRoute
   '/admin/chats/': typeof AuthenticatedAdminChatsIndexRoute
+  '/admin/users/': typeof AuthenticatedAdminUsersIndexRoute
   '/donate/error/': typeof AuthenticatedDonateErrorIndexRoute
   '/donate/success/': typeof AuthenticatedDonateSuccessIndexRoute
   '/api/og/media/$type/$slug': typeof ApiOgMediaTypeSlugRoute
@@ -654,6 +678,7 @@ export interface FileRoutesByTo {
   '/manga': typeof MangaIndexRoute
   '/movie': typeof MovieIndexRoute
   '/tv': typeof TvIndexRoute
+  '/admin/dashboard': typeof AuthenticatedAdminDashboardRoute
   '/admin/reports': typeof AuthenticatedAdminReportsRoute
   '/messages/$conversationId': typeof AuthenticatedMessagesConversationIdRoute
   '/replay/2026': typeof RewindReplay2026Route
@@ -692,6 +717,7 @@ export interface FileRoutesByTo {
   '/tv/upcoming': typeof TvUpcomingIndexRoute
   '/user/$username': typeof UserUsernameIndexRoute
   '/admin/chats/$conversationId': typeof AuthenticatedAdminChatsConversationIdRoute
+  '/admin/users/$userId': typeof AuthenticatedAdminUsersUserIdRoute
   '/settings/import/anilist': typeof AuthenticatedSettingsImportAnilistRoute
   '/settings/import/backloggd': typeof AuthenticatedSettingsImportBackloggdRoute
   '/settings/import/myanimelist': typeof AuthenticatedSettingsImportMyanimelistRoute
@@ -699,6 +725,7 @@ export interface FileRoutesByTo {
   '/settings/import/trakt': typeof AuthenticatedSettingsImportTraktRoute
   '/api/og/user/$username': typeof ApiOgUserUsernameRoute
   '/admin/chats': typeof AuthenticatedAdminChatsIndexRoute
+  '/admin/users': typeof AuthenticatedAdminUsersIndexRoute
   '/donate/error': typeof AuthenticatedDonateErrorIndexRoute
   '/donate/success': typeof AuthenticatedDonateSuccessIndexRoute
   '/api/og/media/$type/$slug': typeof ApiOgMediaTypeSlugRoute
@@ -742,6 +769,7 @@ export interface FileRoutesById {
   '/manga/': typeof MangaIndexRoute
   '/movie/': typeof MovieIndexRoute
   '/tv/': typeof TvIndexRoute
+  '/_authenticated/admin/dashboard': typeof AuthenticatedAdminDashboardRoute
   '/_authenticated/admin/reports': typeof AuthenticatedAdminReportsRoute
   '/_authenticated/messages/$conversationId': typeof AuthenticatedMessagesConversationIdRoute
   '/_rewind/replay/2026': typeof RewindReplay2026Route
@@ -780,6 +808,7 @@ export interface FileRoutesById {
   '/tv/upcoming/': typeof TvUpcomingIndexRoute
   '/user/$username/': typeof UserUsernameIndexRoute
   '/_authenticated/admin/chats/$conversationId': typeof AuthenticatedAdminChatsConversationIdRoute
+  '/_authenticated/admin/users/$userId': typeof AuthenticatedAdminUsersUserIdRoute
   '/_authenticated/settings_/import/anilist': typeof AuthenticatedSettingsImportAnilistRoute
   '/_authenticated/settings_/import/backloggd': typeof AuthenticatedSettingsImportBackloggdRoute
   '/_authenticated/settings_/import/myanimelist': typeof AuthenticatedSettingsImportMyanimelistRoute
@@ -787,6 +816,7 @@ export interface FileRoutesById {
   '/_authenticated/settings_/import/trakt': typeof AuthenticatedSettingsImportTraktRoute
   '/api/og/user/$username': typeof ApiOgUserUsernameRoute
   '/_authenticated/admin/chats/': typeof AuthenticatedAdminChatsIndexRoute
+  '/_authenticated/admin/users/': typeof AuthenticatedAdminUsersIndexRoute
   '/_authenticated/donate/error/': typeof AuthenticatedDonateErrorIndexRoute
   '/_authenticated/donate/success/': typeof AuthenticatedDonateSuccessIndexRoute
   '/api/og/media/$type/$slug': typeof ApiOgMediaTypeSlugRoute
@@ -829,6 +859,7 @@ export interface FileRouteTypes {
     | '/manga/'
     | '/movie/'
     | '/tv/'
+    | '/admin/dashboard'
     | '/admin/reports'
     | '/messages/$conversationId'
     | '/replay/2026'
@@ -867,6 +898,7 @@ export interface FileRouteTypes {
     | '/tv/upcoming/'
     | '/user/$username/'
     | '/admin/chats/$conversationId'
+    | '/admin/users/$userId'
     | '/settings/import/anilist'
     | '/settings/import/backloggd'
     | '/settings/import/myanimelist'
@@ -874,6 +906,7 @@ export interface FileRouteTypes {
     | '/settings/import/trakt'
     | '/api/og/user/$username'
     | '/admin/chats/'
+    | '/admin/users/'
     | '/donate/error/'
     | '/donate/success/'
     | '/api/og/media/$type/$slug'
@@ -912,6 +945,7 @@ export interface FileRouteTypes {
     | '/manga'
     | '/movie'
     | '/tv'
+    | '/admin/dashboard'
     | '/admin/reports'
     | '/messages/$conversationId'
     | '/replay/2026'
@@ -950,6 +984,7 @@ export interface FileRouteTypes {
     | '/tv/upcoming'
     | '/user/$username'
     | '/admin/chats/$conversationId'
+    | '/admin/users/$userId'
     | '/settings/import/anilist'
     | '/settings/import/backloggd'
     | '/settings/import/myanimelist'
@@ -957,6 +992,7 @@ export interface FileRouteTypes {
     | '/settings/import/trakt'
     | '/api/og/user/$username'
     | '/admin/chats'
+    | '/admin/users'
     | '/donate/error'
     | '/donate/success'
     | '/api/og/media/$type/$slug'
@@ -999,6 +1035,7 @@ export interface FileRouteTypes {
     | '/manga/'
     | '/movie/'
     | '/tv/'
+    | '/_authenticated/admin/dashboard'
     | '/_authenticated/admin/reports'
     | '/_authenticated/messages/$conversationId'
     | '/_rewind/replay/2026'
@@ -1037,6 +1074,7 @@ export interface FileRouteTypes {
     | '/tv/upcoming/'
     | '/user/$username/'
     | '/_authenticated/admin/chats/$conversationId'
+    | '/_authenticated/admin/users/$userId'
     | '/_authenticated/settings_/import/anilist'
     | '/_authenticated/settings_/import/backloggd'
     | '/_authenticated/settings_/import/myanimelist'
@@ -1044,6 +1082,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings_/import/trakt'
     | '/api/og/user/$username'
     | '/_authenticated/admin/chats/'
+    | '/_authenticated/admin/users/'
     | '/_authenticated/donate/error/'
     | '/_authenticated/donate/success/'
     | '/api/og/media/$type/$slug'
@@ -1385,6 +1424,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/dashboard': {
+      id: '/_authenticated/admin/dashboard'
+      path: '/dashboard'
+      fullPath: '/admin/dashboard'
+      preLoaderRoute: typeof AuthenticatedAdminDashboardRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/reports': {
       id: '/_authenticated/admin/reports'
       path: '/reports'
@@ -1651,6 +1697,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminChatsConversationIdRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/users/': {
+      id: '/_authenticated/admin/users/'
+      path: '/users'
+      fullPath: '/admin/users/'
+      preLoaderRoute: typeof AuthenticatedAdminUsersIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/users/$userId': {
+      id: '/_authenticated/admin/users/$userId'
+      path: '/users/$userId'
+      fullPath: '/admin/users/$userId'
+      preLoaderRoute: typeof AuthenticatedAdminUsersUserIdRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/donate/error/': {
       id: '/_authenticated/donate/error/'
       path: '/donate/error'
@@ -1730,18 +1790,24 @@ const RewindRouteRouteWithChildren = RewindRouteRoute._addFileChildren(
 )
 
 interface AuthenticatedAdminRouteChildren {
+  AuthenticatedAdminDashboardRoute: typeof AuthenticatedAdminDashboardRoute
   AuthenticatedAdminReportsRoute: typeof AuthenticatedAdminReportsRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdminChatsConversationIdRoute: typeof AuthenticatedAdminChatsConversationIdRoute
+  AuthenticatedAdminUsersUserIdRoute: typeof AuthenticatedAdminUsersUserIdRoute
   AuthenticatedAdminChatsIndexRoute: typeof AuthenticatedAdminChatsIndexRoute
+  AuthenticatedAdminUsersIndexRoute: typeof AuthenticatedAdminUsersIndexRoute
 }
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
+  AuthenticatedAdminDashboardRoute: AuthenticatedAdminDashboardRoute,
   AuthenticatedAdminReportsRoute: AuthenticatedAdminReportsRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedAdminChatsConversationIdRoute:
     AuthenticatedAdminChatsConversationIdRoute,
+  AuthenticatedAdminUsersUserIdRoute: AuthenticatedAdminUsersUserIdRoute,
   AuthenticatedAdminChatsIndexRoute: AuthenticatedAdminChatsIndexRoute,
+  AuthenticatedAdminUsersIndexRoute: AuthenticatedAdminUsersIndexRoute,
 }
 
 const AuthenticatedAdminRouteWithChildren =

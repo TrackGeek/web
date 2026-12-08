@@ -1,8 +1,10 @@
 import {
   type InfiniteData,
+  keepPreviousData,
   type QueryClient,
   useInfiniteQuery,
   useMutation,
+  useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
 import { type ApiTypes, api, apiEndpoints } from "@/lib/api.ts";
@@ -128,6 +130,77 @@ export function useUpdateAdminReport() {
     mutationFn: ({ reportId, ...input }: ApiTypes.UpdateReportInput & { reportId: string }) =>
       api.patch(apiEndpoints.updateAdminReport(reportId), input),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin"] }),
+  });
+}
+
+export interface AdminUsersFilters {
+  q?: string;
+  role?: ApiTypes.UserRole;
+  tier?: ApiTypes.UserTier;
+  sort?: ApiTypes.AdminUserSort;
+  page: number;
+}
+
+export function adminUsersQueryKey(filters: AdminUsersFilters) {
+  return ["admin", "users", "list", filters];
+}
+
+export function adminUserQueryKey(userId: string) {
+  return ["admin", "users", "detail", userId];
+}
+
+export function adminUserStatsQueryKey(range: ApiTypes.AdminStatsRange) {
+  return ["admin", "users", "stats", range];
+}
+
+export function useAdminUsers(filters: AdminUsersFilters) {
+  return useQuery({
+    queryKey: adminUsersQueryKey(filters),
+    queryFn: () =>
+      api
+        .get<ApiTypes.GetAdminUsersResponse>(apiEndpoints.getAdminUsers, {
+          params: { ...filters, q: filters.q || undefined, itemsPerPage: ITEMS_PER_PAGE },
+        })
+        .then(({ data }) => data.users),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useAdminUser(userId: string) {
+  return useQuery({
+    queryKey: adminUserQueryKey(userId),
+    queryFn: () =>
+      api.get<ApiTypes.GetAdminUserResponse>(apiEndpoints.getAdminUser(userId)).then(({ data }) => data.user),
+  });
+}
+
+export function useAdminUserStats(range: ApiTypes.AdminStatsRange) {
+  return useQuery({
+    queryKey: adminUserStatsQueryKey(range),
+    queryFn: () =>
+      api
+        .get<ApiTypes.GetAdminUserStatsResponse>(apiEndpoints.getAdminUserStats, { params: { range } })
+        .then(({ data }) => data.stats),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useUpdateAdminUserRole() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ userId, role }: { userId: string; role: ApiTypes.UserRole }) =>
+      api.patch(apiEndpoints.updateAdminUserRole(userId), { role }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin", "users"] }),
+  });
+}
+
+export function useRevokeAdminUserSessions() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (userId: string) => api.delete(apiEndpoints.revokeAdminUserSessions(userId)),
+    onSuccess: (_, userId) => queryClient.invalidateQueries({ queryKey: adminUserQueryKey(userId) }),
   });
 }
 

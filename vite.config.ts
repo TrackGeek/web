@@ -8,5 +8,14 @@ export default defineConfig({
   plugins: [devtools(), tanstackStart(), react(), tailwindcss()],
   resolve: {
     tsconfigPaths: true,
+    dedupe: ["react", "react-dom"],
+  },
+  optimizeDeps: {
+    include: [
+      "@tanstack/react-devtools",
+      "@tanstack/react-query-devtools",
+      "@tanstack/react-router-devtools",
+      "recharts",
+    ],
   },
 });

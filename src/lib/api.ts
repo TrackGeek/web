@@ -1603,6 +1603,91 @@ export namespace ApiTypes {
     reports: PaginatedResponse<AdminReport>;
   }
 
+  export type UserRole = "User" | "Moderator" | "Administrator";
+
+  export type UserTier = "Tracker" | "Archivist" | "ArchiveMaster";
+
+  export type AdminUserSort = "lastActive" | "createdAt" | "logins";
+
+  export type AdminStatsRange = "7d" | "30d" | "90d";
+
+  export interface AdminUser {
+    id: string;
+    name: string;
+    email: string;
+    username: string | null;
+    avatarUrl: string | null;
+    role: UserRole;
+    tier: UserTier | null;
+    lastActiveAt: string;
+    createdAt: string;
+    recentLogins: number;
+  }
+
+  export interface AdminLoginEvent {
+    id: string;
+    method: string;
+    ipAddress: string | null;
+    userAgent: string | null;
+    createdAt: string;
+  }
+
+  export interface AdminUserSession {
+    id: string;
+    ipAddress: string | null;
+    userAgent: string | null;
+    createdAt: string;
+    expiresAt: string;
+  }
+
+  export interface AdminUserDetails extends AdminUser {
+    emailVerified: boolean;
+    twoFactorEnabled: boolean;
+    tierStartedAt: string | null;
+    totalLogins: number;
+    accounts: { id: string; providerId: string; createdAt: string }[];
+    sessions: AdminUserSession[];
+    loginEvents: AdminLoginEvent[];
+  }
+
+  export interface AdminStatTotal {
+    value: number;
+    previous: number | null;
+  }
+
+  export interface AdminTopUser {
+    id: string;
+    name: string;
+    username: string | null;
+    avatarUrl: string | null;
+    role: UserRole;
+    lastActiveAt: string;
+    logins: number;
+    lastLoginAt: string | null;
+  }
+
+  export interface AdminUserStats {
+    range: AdminStatsRange;
+    since: string;
+    totals: Record<"logins" | "uniqueUsers" | "newUsers" | "activeUsers", AdminStatTotal>;
+    loginsPerDay: { date: string; logins: number; uniqueUsers: number }[];
+    byHour: { hour: number; logins: number }[];
+    byMethod: { method: string; logins: number }[];
+    topUsers: AdminTopUser[];
+  }
+
+  export interface GetAdminUsersResponse {
+    users: PaginatedResponse<AdminUser>;
+  }
+
+  export interface GetAdminUserResponse {
+    user: AdminUserDetails;
+  }
+
+  export interface GetAdminUserStatsResponse {
+    stats: AdminUserStats;
+  }
+
   export interface CreateReportInput {
     targetType: ReportTargetType;
     targetId: string;
@@ -1806,4 +1891,9 @@ export const apiEndpoints = {
   getAdminReports: "/admin/reports",
   updateAdminReport: (reportId: string) => `/admin/reports/${reportId}`,
   adminDeleteComment: (commentId: string) => `/admin/comments/${commentId}`,
+  getAdminUsers: "/admin/users",
+  getAdminUserStats: "/admin/users/stats",
+  getAdminUser: (userId: string) => `/admin/users/${userId}`,
+  updateAdminUserRole: (userId: string) => `/admin/users/${userId}/role`,
+  revokeAdminUserSessions: (userId: string) => `/admin/users/${userId}/sessions`,
 };

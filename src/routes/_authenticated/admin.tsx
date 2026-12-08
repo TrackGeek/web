@@ -24,6 +24,18 @@ function AdminLayout() {
         </h1>
 
         <Button asChild variant="outline" size="sm">
+          <Link to="/admin/dashboard" activeProps={{ className: "bg-muted" }}>
+            <Icon icon="lucide:chart-no-axes-combined" className="size-4" />
+            {t("admin:dashboard")}
+          </Link>
+        </Button>
+        <Button asChild variant="outline" size="sm">
+          <Link to="/admin/users" activeProps={{ className: "bg-muted" }}>
+            <Icon icon="lucide:users" className="size-4" />
+            {t("admin:users")}
+          </Link>
+        </Button>
+        <Button asChild variant="outline" size="sm">
           <Link to="/admin/chats" activeProps={{ className: "bg-muted" }}>
             <Icon icon="lucide:messages-square" className="size-4" />
             {t("admin:chats")}

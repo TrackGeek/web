@@ -116,5 +116,5 @@ function ConversationPreview({ conversation }: { conversation: ApiTypes.ChatConv
 
   if (!conversation.lastMessage) return null;
 
-  return <MessageContent message={conversation.lastMessage} className="line-clamp-1 text-muted-foreground" />;
+  return <MessageContent message={conversation.lastMessage} preview className="line-clamp-1 text-muted-foreground" />;
 }

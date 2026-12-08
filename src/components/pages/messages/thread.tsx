@@ -1,6 +1,6 @@
 import { Icon } from "@iconify/react";
 import { Link } from "@tanstack/react-router";
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -14,9 +14,11 @@ import {
 import { usePresence, usePresenceSubscription } from "@/hooks/presence";
 import type { ApiTypes } from "@/lib/api";
 import { useSession } from "@/lib/auth/client";
+import { cn } from "@/lib/utils";
 import { useInfiniteScroll } from "@/lib/utils/useInfiniteScroll";
 import { ChatAvatar } from "./chat-avatar";
 import { Composer } from "./composer";
+import { extractImageFiles, useChatImageQueue } from "./image-queue";
 import { MessageBubble } from "./message-bubble";
 import { PresenceStatus } from "./presence-status";
 import { TypingBubble } from "./typing-bubble";
@@ -57,6 +59,9 @@ export function Thread({ conversationId }: ThreadProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const isVisible = useIsDocumentVisible();
   const isTyping = useIsTyping(conversationId);
+  const imageQueue = useChatImageQueue(conversationId);
+  const dragDepthRef = useRef(0);
+  const [isDragging, setIsDragging] = useState(false);
 
   const conversation = conversationsData?.pages
     .flatMap((page) => page.items)
@@ -97,8 +102,50 @@ export function Thread({ conversationId }: ThreadProps) {
     if (isVisible && unreadCount > 0) markRead.mutate(conversationId);
   }, [isVisible, unreadCount, conversationId, markRead.mutate]);
 
+  const canSend = otherUser !== null;
+
+  function isFileDrag(event: React.DragEvent) {
+    return canSend && event.dataTransfer.types.includes("Files");
+  }
+
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-hidden">
+    <section
+      aria-label={otherUser?.name ?? t("chat:unknownUser")}
+      className="relative flex h-full min-h-0 flex-col overflow-hidden"
+      onDragEnter={(event) => {
+        if (!isFileDrag(event)) return;
+
+        event.preventDefault();
+        dragDepthRef.current += 1;
+        setIsDragging(true);
+      }}
+      onDragOver={(event) => {
+        if (isFileDrag(event)) event.preventDefault();
+      }}
+      onDragLeave={() => {
+        dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+
+        if (dragDepthRef.current === 0) setIsDragging(false);
+      }}
+      onDrop={(event) => {
+        if (!isFileDrag(event)) return;
+
+        event.preventDefault();
+        dragDepthRef.current = 0;
+        setIsDragging(false);
+        imageQueue.add(extractImageFiles(event.dataTransfer.files));
+      }}
+    >
+      <div
+        aria-hidden={!isDragging}
+        className={cn(
+          "pointer-events-none absolute inset-2 z-10 flex items-center justify-center rounded-xl border-2 border-dashed border-primary bg-background/80 text-sm font-medium transition-opacity",
+          isDragging ? "opacity-100" : "opacity-0",
+        )}
+      >
+        {t("chat:dropImages")}
+      </div>
+
       <div className="flex items-center gap-3 border-b border-border p-3">
         <Link
           to="/messages"
@@ -163,7 +210,7 @@ export function Thread({ conversationId }: ThreadProps) {
         <div ref={bottomRef} className="shrink-0" />
       </div>
 
-      <Composer conversationId={conversationId} disabled={otherUser === null} />
-    </div>
+      <Composer conversationId={conversationId} imageQueue={imageQueue} disabled={!canSend} />
+    </section>
   );
 }

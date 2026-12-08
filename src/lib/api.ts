@@ -1461,7 +1461,7 @@ export namespace ApiTypes {
     regions: WatchProviderRegion[];
   }
 
-  export type MessageType = "Text" | "Sticker";
+  export type MessageType = "Text" | "Sticker" | "Image";
   export type MessageDeletedBy = "Author" | "Admin";
   export type ReportTargetType = "User" | "Message" | "Comment";
   export type ReportStatus = "Pending" | "Resolved" | "Dismissed";
@@ -1490,6 +1490,8 @@ export namespace ApiTypes {
     senderId: string | null;
     type: MessageType;
     content: string | null;
+    imageWidth: number | null;
+    imageHeight: number | null;
     deletedAt: string | null;
     deletedBy: MessageDeletedBy | null;
     createdAt: string;
@@ -1789,6 +1791,7 @@ export const apiEndpoints = {
   startChatConversation: "/chat/conversations",
   getChatMessages: (conversationId: string) => `/chat/conversations/${conversationId}/messages`,
   sendChatMessage: (conversationId: string) => `/chat/conversations/${conversationId}/messages`,
+  sendChatImage: (conversationId: string) => `/chat/conversations/${conversationId}/images`,
   deleteChatMessage: (messageId: string) => `/chat/messages/${messageId}`,
   markChatConversationRead: (conversationId: string) => `/chat/conversations/${conversationId}/read`,
   createReport: "/report",

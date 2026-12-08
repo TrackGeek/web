@@ -183,6 +183,25 @@ export function useSendChatMessage(conversationId: string) {
   });
 }
 
+export function useSendChatImage(conversationId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (file: File) => {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      return api
+        .post<ApiTypes.SendChatMessageResponse>(apiEndpoints.sendChatImage(conversationId), formData)
+        .then(({ data }) => data.message);
+    },
+    onSuccess: (message) => {
+      addMessageToCache(queryClient, message);
+      queryClient.invalidateQueries({ queryKey: chatConversationsQueryKey() });
+    },
+  });
+}
+
 export function useDeleteChatMessage(conversationId: string) {
   const queryClient = useQueryClient();
 

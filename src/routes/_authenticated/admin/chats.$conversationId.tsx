@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { format } from "date-fns";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { ChatImage } from "@/components/pages/messages/chat-image";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -76,6 +77,8 @@ function AdminChatRoute() {
 
                 {message.type === "Sticker" ? (
                   <img src="/logo.svg" alt={t("chat:stickerAlt")} className="h-10 w-auto self-start" />
+                ) : message.type === "Image" ? (
+                  <ChatImage message={message} maxWidth={200} maxHeight={200} className="self-start" />
                 ) : (
                   <p
                     className={

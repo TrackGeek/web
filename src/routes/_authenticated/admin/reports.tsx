@@ -9,6 +9,7 @@ import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import z from "zod";
+import { ChatImage } from "@/components/pages/messages/chat-image";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -114,11 +115,16 @@ function AdminReportsRoute() {
           header: () => t("admin:reportedContent"),
           cell: (info) => {
             const report = info.row.original;
+            const isImage = report.message?.type === "Image";
             const content = report.message?.content ?? report.comment?.content ?? report.contentSnapshot;
 
             return (
               <div className="flex max-w-64 flex-col gap-1">
-                {content && <span className="line-clamp-3 whitespace-pre-wrap break-words text-sm">{content}</span>}
+                {report.message && isImage ? (
+                  <ChatImage message={report.message} maxWidth={160} maxHeight={160} />
+                ) : (
+                  content && <span className="line-clamp-3 whitespace-pre-wrap break-words text-sm">{content}</span>
+                )}
                 {report.message && (
                   <Link
                     to="/admin/chats/$conversationId"

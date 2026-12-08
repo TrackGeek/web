@@ -28,13 +28,15 @@ export function MessageBubble({ message, isOwn, isRead = false, onDelete }: Mess
 
   const isDeleted = Boolean(message.deletedAt);
   const isSticker = message.type === "Sticker" && !isDeleted;
+  const isImage = message.type === "Image" && !isDeleted;
 
   return (
     <div className={cn("group flex items-center gap-1", isOwn ? "flex-row-reverse" : "flex-row")}>
       <div
         className={cn(
           "flex max-w-[80%] flex-col gap-1 rounded-2xl px-3 py-2",
-          isSticker ? "bg-transparent" : isOwn ? "bg-primary/15" : "bg-muted",
+          isSticker || isImage ? "bg-transparent" : isOwn ? "bg-primary/15" : "bg-muted",
+          isImage && "p-0",
           isDeleted && "bg-transparent border border-dashed border-border",
         )}
       >

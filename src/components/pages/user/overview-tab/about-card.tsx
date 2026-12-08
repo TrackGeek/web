@@ -1,6 +1,6 @@
 import { Icon } from "@iconify/react";
 import { useTranslation } from "react-i18next";
-import { Markdown } from "@/components/shared/comments/markdown";
+import { TranslatableMarkdown } from "@/components/shared/translatable-markdown";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 interface AboutCardProps {
@@ -23,7 +23,7 @@ export function AboutCard({ about }: AboutCardProps) {
       </CardHeader>
 
       <CardContent>
-        <Markdown className="text-muted-foreground">{about}</Markdown>
+        <TranslatableMarkdown className="text-muted-foreground">{about}</TranslatableMarkdown>
       </CardContent>
     </Card>
   );

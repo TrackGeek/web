@@ -11,7 +11,6 @@ import { twoFactor } from "@/lib/auth/client";
 
 const TOTP_LENGTH = 6;
 
-// Codes are generated as "xxxxx-xxxxx", so the separator counts towards the length.
 const BACKUP_CODE_LENGTH = 11;
 
 interface TwoFactorFormProps {

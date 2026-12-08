@@ -4,9 +4,7 @@ import { type ApiTypes, api, apiEndpoints } from "@/lib/api.ts";
 const ITEMS_PER_PAGE = 10;
 
 export interface ReviewCriterion {
-  /** Backend field name sent in the update payload. */
   field: string;
-  /** i18n key (under feed:criteries) for the label. */
   labelKey: string;
 }
 
@@ -18,7 +16,6 @@ export interface ReviewContentConfig {
   entityId: string;
   reactionType: string;
   reactionIdField: string;
-  /** Whether this content type has a free-text `story` field (vs a numeric criterion). */
   hasStory: boolean;
   criteria: ReviewCriterion[];
   mapCriteries: (review: ApiTypes.Review) => Record<string, number | undefined>;
@@ -218,16 +215,10 @@ export function useUpdateReview(contentType: ApiTypes.ReviewContentType, userId:
 
 interface ToggleReactionArgs {
   reviewId: string;
-  /** The current user's existing reaction on this review, if any. */
   currentReaction?: ApiTypes.ReviewReaction;
   emoji: string;
 }
 
-/**
- * Toggles the current user's emoji reaction on a review. One reaction per user
- * (DB unique constraint): clicking the same emoji removes it, a different emoji
- * replaces it (delete old, then create new).
- */
 export function useToggleReviewReaction(contentType: ApiTypes.ReviewContentType, userId: string) {
   const queryClient = useQueryClient();
   const config = REVIEW_CONTENT[contentType];

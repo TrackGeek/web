@@ -287,11 +287,7 @@
     "title": "Color Theme",
     "options": "Color Options",
     "description": "Choose a color for your profile.",
-    "custom": "Custom Color",
-    "reset": "Reset to default",
-    "errors": {
-      "invalid": "Color must be a valid hex code."
-    }
+    "reset": "Reset to default"
   },
   "save": {
     "success": "Settings saved successfully.",

@@ -57,7 +57,6 @@
     "proofNoAds": "No ads, no tracking",
     "githubStars_one": "{{count}} star on GitHub",
     "githubStars_other": "{{count}} stars on GitHub",
-    "heroScroll": "See how it works",
     "catalogLead": "Every medium you care about is already indexed and ready to track.",
     "demoHint": "This is the real interaction, not a recording.",
     "demoReplay": "Reset the demo",
@@ -215,11 +214,9 @@
     "supportOptions": "One-time or monthly. You choose.",
     "contributors": "Contributors",
     "description": "Your donation helps cover servers and development, keeping TrackGeek running for the community.",
-    "geeks": "The GeekKeepers that make TrackGeek alive",
     "perks": {
       "title": "A thank-you for your support",
       "description": "Unlock benefits as your total donations grow. Each level includes the benefits of the previous one.",
-      "get": "Get this perk",
       "items": {
         "Tracker": {
           "description": "Become a supporter and get recognition across the platform with exclusive cosmetics and priority access.",
@@ -252,20 +249,12 @@
         }
       }
     },
-    "wantsToDonate": {
-      "title": "Want to donate?",
-      "description": "Please note the minimum donation amount is $1. A massive thanks to anyone who donates, we really appreciate it!"
-    },
     "modal": {
       "description": "Choose your donation options below",
-      "type": "Donation Type",
-      "select": "Select Amount",
       "fixed": "Fixed Amount",
       "custom": "Custom Amount",
-      "currency": "Währung",
+      "currency": "Currency",
       "enter": "Enter amount",
-      "method": "Payment Method",
-      "card": "Credit Card",
       "footer": "Minimum donation is $1. Your support helps us keep TrackGeek running!"
     },
     "transparencyReports": "Transparency Reports",
@@ -321,12 +310,9 @@
     },
     "detail": {
       "title": "Payment Details",
-      "subtotal": "Subtotal",
-      "discount": "Discount",
       "total": "Total",
       "currency": "Currency",
       "expiredAt": "Expired At",
-      "invoice": "Invoice",
       "viewInvoice": "View Invoice",
       "viewCheckoutSession": "View Checkout Session"
     }

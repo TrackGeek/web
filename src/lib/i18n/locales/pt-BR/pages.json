@@ -57,7 +57,6 @@
     "proofNoAds": "Sem anúncios, sem rastreamento",
     "githubStars_one": "{{count}} estrela no GitHub",
     "githubStars_other": "{{count}} estrelas no GitHub",
-    "heroScroll": "Veja como funciona",
     "catalogLead": "Cada mídia com o qual você se preocupa já está indexado e pronto para rastrear.",
     "demoHint": "Esta é a interacção real, não uma gravação.",
     "demoReplay": "Redefinir a demonstração",
@@ -215,11 +214,9 @@
     "supportOptions": "Uma vez ou mensal! Você escolhe.",
     "contributors": "Contribuidores",
     "description": "Sua doação ajuda a cobrir servidores e desenvolvimento, mantendo o TrackGeek em funcionamento para a comunidade.",
-    "geeks": "Os GeekKeepers que tornam o TrackGeek vivo",
     "perks": {
       "title": "Um obrigado pelo seu apoio",
       "description": "Desbloqueie benefícios à medida que suas doações aumentam. Cada nível inclui os benefícios do anterior.",
-      "get": "Obter esta regalia",
       "items": {
         "Tracker": {
           "description": "Torne-se um apoiador e obtenha reconhecimento através da plataforma com cosméticos exclusivos e acesso prioritário.",
@@ -252,20 +249,12 @@
         }
       }
     },
-    "wantsToDonate": {
-      "title": "Quer doar?",
-      "description": "Por favor, note que o valor mínimo de doação é de $1. Um enorme obrigado a qualquer um que doa, nós realmente apreciamos!"
-    },
     "modal": {
       "description": "Escolha as suas opções de doação abaixo",
-      "type": "Tipo de Doação",
-      "select": "Selecionar Quantia",
       "fixed": "Montante fixo",
       "custom": "Valor personalizado",
       "currency": "Moeda",
       "enter": "Introduzir quantia",
-      "method": "Método de pagamento",
-      "card": "Cartão de Crédito",
       "footer": "Doação mínima é de $1. Seu suporte nos ajuda a manter o TrackGeek funcionando!"
     },
     "transparencyReports": "Relatórios de Transparência",
@@ -321,12 +310,9 @@
     },
     "detail": {
       "title": "Detalhes de Pagamento",
-      "subtotal": "Subtotal",
-      "discount": "Desconto",
       "total": "Total",
       "currency": "Moeda",
       "expiredAt": "Valido até",
-      "invoice": "Nota Fiscal",
       "viewInvoice": "Ver Nota Fiscal",
       "viewCheckoutSession": "Ver Sessão de Checkout"
     }

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Markdown } from "@/components/shared/comments/markdown";
+import { TranslatableMarkdown } from "@/components/shared/translatable-markdown";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -170,7 +171,7 @@ export function PostItem({ profile, item, onReact, isReacting = false }: PostIte
           </button>
         ) : (
           <div className="flex flex-col gap-1">
-            <Markdown>{visibleContent}</Markdown>
+            <TranslatableMarkdown>{visibleContent}</TranslatableMarkdown>
 
             {isLong && (
               <button

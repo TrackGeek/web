@@ -164,7 +164,6 @@ export function Genres({ type, value = [], onChange }: GenresProps) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Tenrai only catalogues anime and manga genres; the rest come from the static config below.
     if (type !== "anime" && type !== "manga") {
       setGenres([]);
       setLoading(false);

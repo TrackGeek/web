@@ -39,6 +39,7 @@ import { QUICK_REACTIONS } from "@/lib/reactions";
 import { cn } from "@/lib/utils";
 import { useInfiniteScroll } from "@/lib/utils/useInfiniteScroll.ts";
 import { ReportDialog } from "../report-dialog";
+import { TranslatableMarkdown } from "../translatable-markdown";
 import { Markdown } from "./markdown";
 
 const MAX_LENGTH = 500;
@@ -392,7 +393,7 @@ function CommentItem({
             </span>
           </button>
         ) : (
-          <Markdown>{comment.content}</Markdown>
+          <TranslatableMarkdown>{comment.content}</TranslatableMarkdown>
         )}
 
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">

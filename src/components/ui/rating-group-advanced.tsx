@@ -113,13 +113,11 @@ function RatingGroupAdvanced({
 
         return (
           <div key={index} className={cn("relative", disabled && "opacity-50")}>
-            {/* Single stable structure: empty base + filled overlay clipped by width. */}
             <EmptyIcon className={cn(sizeClasses[size], colors.empty)} />
             <div className="absolute inset-0 overflow-hidden" style={{ width: `${fillPercent}%` }}>
               <FilledIcon className={cn(sizeClasses[size], colors.filled)} />
             </div>
 
-            {/* Hover/click zones layered on top. */}
             {interactive &&
               (allowHalf ? (
                 <>

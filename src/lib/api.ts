@@ -957,6 +957,10 @@ export namespace ApiTypes {
 
   export type RemoveItemFromListRequest = AddItemToListRequest;
 
+  export interface ReorderListItemsRequest {
+    listItemIds: string[];
+  }
+
   export interface UpdateListRequest {
     name?: string;
     description?: string;
@@ -1743,6 +1747,7 @@ export const apiEndpoints = {
   getListsContainingItem: "/list/containing",
   listItem: (listId: string) => `/list/${listId}/item`,
   getItemsByListId: (listId: string) => `/list/${listId}/item`,
+  reorderListItems: (listId: string) => `/list/${listId}/item/order`,
   updateList: (listId: string) => `/list/${listId}`,
   deleteList: (listId: string) => `/list/${listId}`,
   getUserByUsername: (username: string) => `/user/username/${username}`,

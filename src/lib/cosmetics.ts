@@ -61,8 +61,6 @@ export function profileColorBackgroundStyle(value?: string | null): CSSPropertie
   return { backgroundColor: value ?? undefined };
 }
 
-// Var CSS consumida pelo global.css (.profile-gradient) pra pintar borders
-// com o gradiente via double-background (padding-box/border-box).
 export function profileGradientVars(value?: string | null): CSSProperties {
   if (!isGradientColor(value)) return {};
 

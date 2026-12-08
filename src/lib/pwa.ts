@@ -65,7 +65,5 @@ export async function registerServiceWorker() {
       refreshing = true;
       window.location.reload();
     });
-  } catch {
-    // service worker is progressive enhancement, ignore failures
-  }
+  } catch {}
 }

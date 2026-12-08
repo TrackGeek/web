@@ -94,10 +94,6 @@ const LIST_REQUEST_ID_FIELD_BY_TYPE: Record<ApiTypes.ListType, keyof ApiTypes.Ad
   Book: "bookId",
 };
 
-/**
- * Builds the body used to remove an item from a list, given the list type and the item.
- * Returns null when the item has no entity matching the list type.
- */
 export function buildRemoveItemRequest(
   list: Pick<ApiTypes.List, "id" | "type">,
   item: ApiTypes.ListItem,

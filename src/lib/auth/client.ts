@@ -23,7 +23,6 @@ export const authClient = createAuthClient({
     magicLinkClient(),
     passkeyClient(),
     twoFactorClient({
-      // Every login method funnels into the same modal step instead of a dedicated page.
       onTwoFactorRedirect() {
         openAuthModalTwoFactor();
       },

@@ -47,5 +47,72 @@
     "Message": "Message",
     "Comment": "Comment"
   },
-  "removeComment": "Remove comment"
+  "removeComment": "Remove comment",
+  "dashboard": "Dashboard",
+  "users": "Users",
+  "usersSearchPlaceholder": "Search by name, email or username...",
+  "noUsers": "No users found.",
+  "user": "User",
+  "recentLogins": "Logins (30 days)",
+  "lastActive": "Last active",
+  "roles": {
+    "User": "User",
+    "Moderator": "Moderator",
+    "Administrator": "Administrator"
+  },
+  "sorts": {
+    "lastActive": "Recently active",
+    "createdAt": "Newest",
+    "logins": "Most logins"
+  },
+  "lastDays_one": "Last {{count}} day",
+  "lastDays_other": "Last {{count}} days",
+  "stats": {
+    "logins": "Logins",
+    "uniqueUsers": "Unique users",
+    "newUsers": "New sign-ups",
+    "activeUsers": "Active users",
+    "vsPrevious": "vs previous period",
+    "loginsPerDay": "Logins per day",
+    "byMethod": "Logins by method",
+    "byHour": "Logins by hour (UTC)",
+    "topUsers": "Users who log in the most",
+    "loginCount_one": "{{count}} login",
+    "loginCount_other": "{{count}} logins",
+    "noData": "No login data for this period yet."
+  },
+  "loginMethods": {
+    "email": "Email and password",
+    "username": "Username and password",
+    "magic-link": "Magic link",
+    "two-factor": "Two-factor",
+    "social": "Social",
+    "oauth2": "OAuth",
+    "unknown": "Other"
+  },
+  "userDetails": {
+    "backToUsers": "Back to users",
+    "emailVerified": "Email verified",
+    "emailNotVerified": "Email not verified",
+    "twoFactorEnabled": "2FA enabled",
+    "totalLogins": "Total logins",
+    "linkedAccounts": "Linked accounts",
+    "noAccounts": "No linked accounts.",
+    "activeSessions": "Active sessions",
+    "noSessions": "No active sessions.",
+    "loginHistory": "Login history",
+    "noLogins": "No logins recorded yet.",
+    "method": "Method",
+    "ipAddress": "IP address",
+    "device": "Device",
+    "when": "When",
+    "expiresOn": "Expires {{date}}",
+    "changeRole": "Change role",
+    "roleUpdateSuccess": "Role updated.",
+    "revokeSessions": "Revoke all sessions",
+    "revokeSessionsTitle": "Revoke all sessions?",
+    "revokeSessionsDescription": "This user will be signed out on every device.",
+    "revokeSessionsSuccess": "Sessions revoked.",
+    "revokeSessionsError": "Could not revoke sessions."
+  }
 }

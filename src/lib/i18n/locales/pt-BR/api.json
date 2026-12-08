@@ -70,5 +70,6 @@
     "FAILED_TO_UPDATE_PASSKEY": "Falha ao atualizar esta chave de acesso. Por favor, tente novamente.",
     "PREVIOUSLY_REGISTERED": "Esta chave de acesso já está registrada na sua conta."
   },
-  "INVALID_BOOK_COVER": "Esta edição não tem capa disponível ou não pertence a este livro."
+  "INVALID_BOOK_COVER": "Esta edição não tem capa disponível ou não pertence a este livro.",
+  "USER_CANNOT_CHANGE_OWN_ROLE": "You can't change your own role."
 }

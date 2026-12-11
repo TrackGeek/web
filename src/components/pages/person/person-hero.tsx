@@ -261,7 +261,10 @@ export function PersonHero({
                 onClick={onToggleFavorite}
                 className="backdrop-blur-sm"
               >
-                <Icon icon="lucide:heart" className={cn(isFavorited && "fill-red-500 text-red-500")} />
+                <Icon
+                  icon={isFavorited ? "bi:heart-fill" : "bi:heart"}
+                  className={cn(isFavorited && "fill-red-500 text-red-500")}
+                />
               </Button>
             </TooltipTrigger>
             <TooltipContent>{t("common:favorite")}</TooltipContent>

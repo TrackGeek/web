@@ -199,7 +199,7 @@ export function ProgressFiltersPanel({
         </FilterChips>
       </FilterGroup>
 
-      {releaseStates.length > 1 && (
+      {contentType !== "movie" && releaseStates.length > 1 && (
         <FilterGroup label={t("common:status")}>
           <FilterChips>
             {releaseStates.map((state) => {
@@ -287,7 +287,7 @@ function PlatformFilter({
     .join(", ");
   const visibleOptions = options.filter((option) => option.name.toLowerCase().includes(search.trim().toLowerCase()));
   return (
-    <FilterGroup label={label}>
+    <FilterGroup label={""}>
       <Combobox
         filter={null}
         multiple

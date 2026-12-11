@@ -78,7 +78,7 @@ function GameRoute() {
             const logoArt = artworks.find((a: any) => a.type === "Game logo (color)")?.url;
 
             return (
-              <CarouselItem key={game.id}>
+              <CarouselItem key={game.igdbId}>
                 <div className="relative w-full overflow-hidden rounded-xl border border-border">
                   <Image
                     src={keyArt || artworks[0]?.url || game.coverUrl}
@@ -110,7 +110,7 @@ function GameRoute() {
 
                     <Link
                       to={"/game/$slug"}
-                      params={{ slug: game.id }}
+                      params={{ slug: game.igdbId }}
                       className="bg-primary text-primary-foreground w-fit px-6 py-2 rounded-full font-semibold hover:brightness-110 transition-all shadow-lg"
                     >
                       {t("common:viewDetails")}

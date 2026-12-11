@@ -65,12 +65,14 @@ export function useProgressionToasts(enabled: boolean) {
       if (notification.type === "LevelUp") {
         toast.success(t("xp:levelUpToast.title", { level: notification.metadata?.level }), {
           description: t("xp:levelUpToast.description"),
+          classNames: { icon: "tg-toast-icon" },
         });
       } else {
         const missionKey = notification.metadata?.missionKey;
 
         toast.success(t("missions:toast.title"), {
           description: missionKey ? t(`missions:names.${missionKey}`) : undefined,
+          classNames: { icon: "tg-toast-icon" },
         });
       }
     }

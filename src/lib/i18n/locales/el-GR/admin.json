@@ -81,6 +81,19 @@
     "loginCount_other": "{{count}} logins",
     "noData": "No login data for this period yet."
   },
+  "presence": {
+    "title": "On the platform now",
+    "onlineCount_one": "{{count}} online",
+    "onlineCount_other": "{{count}} online",
+    "awayCount_one": "{{count}} away",
+    "awayCount_other": "{{count}} away",
+    "hiddenCount_one": "{{count}} person is hiding their status",
+    "hiddenCount_other": "{{count}} people are hiding their status",
+    "moreCount_one": "and {{count}} more",
+    "moreCount_other": "and {{count}} more",
+    "empty": "Nobody is online right now.",
+    "error": "Could not load who is online."
+  },
   "loginMethods": {
     "email": "Email and password",
     "username": "Username and password",

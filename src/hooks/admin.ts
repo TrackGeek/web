@@ -11,6 +11,7 @@ import { type ApiTypes, api, apiEndpoints } from "@/lib/api.ts";
 
 const ITEMS_PER_PAGE = 20;
 const MESSAGES_PER_PAGE = 50;
+const PRESENCE_REFETCH_INTERVAL = 15_000;
 
 type AdminMessagesData = InfiniteData<ApiTypes.GetAdminChatMessagesResponse, string | undefined>;
 
@@ -182,6 +183,15 @@ export function useAdminUserStats(range: ApiTypes.AdminStatsRange) {
         .get<ApiTypes.GetAdminUserStatsResponse>(apiEndpoints.getAdminUserStats, { params: { range } })
         .then(({ data }) => data.stats),
     placeholderData: keepPreviousData,
+  });
+}
+
+export function useAdminPresence() {
+  return useQuery({
+    queryKey: ["admin", "presence"],
+    queryFn: () =>
+      api.get<ApiTypes.GetAdminPresenceResponse>(apiEndpoints.getAdminPresence).then(({ data }) => data.presence),
+    refetchInterval: PRESENCE_REFETCH_INTERVAL,
   });
 }
 

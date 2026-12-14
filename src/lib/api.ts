@@ -1676,6 +1676,24 @@ export namespace ApiTypes {
     topUsers: AdminTopUser[];
   }
 
+  export interface AdminConnectedUser {
+    id: string;
+    name: string;
+    username: string | null;
+    avatarUrl: string | null;
+    role: UserRole;
+    status: Exclude<PresenceStatus, "offline">;
+  }
+
+  export interface AdminPresence {
+    totals: Record<"online" | "away" | "hidden", number>;
+    users: AdminConnectedUser[];
+  }
+
+  export interface GetAdminPresenceResponse {
+    presence: AdminPresence;
+  }
+
   export interface GetAdminUsersResponse {
     users: PaginatedResponse<AdminUser>;
   }
@@ -1891,6 +1909,7 @@ export const apiEndpoints = {
   getAdminReports: "/admin/reports",
   updateAdminReport: (reportId: string) => `/admin/reports/${reportId}`,
   adminDeleteComment: (commentId: string) => `/admin/comments/${commentId}`,
+  getAdminPresence: "/admin/presence",
   getAdminUsers: "/admin/users",
   getAdminUserStats: "/admin/users/stats",
   getAdminUser: (userId: string) => `/admin/users/${userId}`,

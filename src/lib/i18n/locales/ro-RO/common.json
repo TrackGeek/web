@@ -15,6 +15,7 @@
   "settings": "Settings",
   "previous": "Previous",
   "next": "Next",
+  "pageOf": "Page {{page}} of {{pages}}",
   "notifications": "Notifications",
   "profile": "Profile",
   "credits": "Credits",

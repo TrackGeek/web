@@ -8,6 +8,7 @@ import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import z from "zod";
+import { track } from "@/dataxamas";
 import { type ApiTypes, api, apiEndpoints } from "@/lib/api.ts";
 import { useSession } from "@/lib/auth/client";
 import { registerInteger } from "@/lib/utils";
@@ -234,14 +235,15 @@ export function MangaModal({ mangaId, totalChapters, releaseDate, unreleased = f
         completedAt: status === "Completed" ? (data.finishDate ?? new Date()) : data.finishDate,
       });
     },
-    onSuccess: () => {
+    onSuccess: (_response, data) => {
+      track("progress_save", { type: "manga", id: mangaId, status: STATUS_TO_ENUM[data.status] });
       queryClient.invalidateQueries({ queryKey: ["mangaProgress", mangaId, userId] });
       queryClient.invalidateQueries({ queryKey: ["manga"] });
     },
   });
 
   const saveReviewMutation = useMutation({
-    mutationFn: (data: ReviewFormData) => {
+    mutationFn: async (data: ReviewFormData) => {
       const body = {
         mangaId,
         overall: Number(data.overall),
@@ -254,9 +256,15 @@ export function MangaModal({ mangaId, totalChapters, releaseDate, unreleased = f
 
       const existing = reviewQuery.data;
 
-      return existing
-        ? api.patch(`${apiEndpoints.mangaReview}/${existing.id}`, body)
-        : api.post(apiEndpoints.mangaReview, body);
+      if (existing) {
+        const response = await api.patch(`${apiEndpoints.mangaReview}/${existing.id}`, body);
+        track("review_update", { type: "manga", id: mangaId });
+        return response;
+      }
+
+      const response = await api.post(apiEndpoints.mangaReview, body);
+      track("review_create", { type: "manga", id: mangaId });
+      return response;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["mangaReview", mangaId, userId] });
@@ -272,6 +280,7 @@ export function MangaModal({ mangaId, totalChapters, releaseDate, unreleased = f
       }
       if (progressQuery.data) {
         await api.delete(`${apiEndpoints.mangaProgress}/${progressQuery.data.id}`);
+        track("progress_delete", { type: "manga", id: mangaId });
       }
     },
     onSuccess: () => {
@@ -293,7 +302,8 @@ export function MangaModal({ mangaId, totalChapters, releaseDate, unreleased = f
         ? api.delete(apiEndpoints.listItem(listId), { data: body })
         : api.post(apiEndpoints.listItem(listId), body);
     },
-    onSuccess: () => {
+    onSuccess: (_data, { isMember }) => {
+      if (!isMember) track("list_item_add", { type: "manga", id: mangaId });
       queryClient.invalidateQueries({ queryKey: ["mangaListStatus", mangaId, userId] });
       queryClient.invalidateQueries({ queryKey: ["mangaContainingLists", mangaId] });
     },
@@ -302,7 +312,10 @@ export function MangaModal({ mangaId, totalChapters, releaseDate, unreleased = f
 
   const createListMutation = useMutation({
     mutationFn: (name: string) => api.post(apiEndpoints.list, { name, userId, type: "Manga" }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["mangaLists", userId] }),
+    onSuccess: () => {
+      track("list_create", { type: "manga" });
+      return queryClient.invalidateQueries({ queryKey: ["mangaLists", userId] });
+    },
     onError: () => toast.error(t("api:INTERNAL_SERVER_ERROR")),
   });
 

@@ -34,6 +34,7 @@ import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { track } from "@/dataxamas";
 import { useToggleReviewReaction } from "@/hooks/review";
 import { type ApiTypes, api, apiEndpoints } from "@/lib/api.ts";
 import { useSession } from "@/lib/auth/client";
@@ -189,6 +190,7 @@ function MovieDetailsRoute() {
         : api.post(apiEndpoints.addFavorite, body);
     },
     onSuccess: () => {
+      track(isFavorited ? "favorite_remove" : "favorite_add", { target: "movie", id: movie?.id });
       queryClient.invalidateQueries({ queryKey: ["movieFavorite", movie?.id, userId] });
       queryClient.invalidateQueries({ queryKey: ["favorites"] });
     },
@@ -227,7 +229,8 @@ function MovieDetailsRoute() {
         ? api.delete(apiEndpoints.listItem(listId), { data: body })
         : api.post(apiEndpoints.listItem(listId), body);
     },
-    onSuccess: () => {
+    onSuccess: (_data, { isMember }) => {
+      if (!isMember) track("list_item_add", { type: "movie", id: movie?.id });
       queryClient.invalidateQueries({ queryKey: ["movieListStatus", movie?.id, userId] });
       queryClient.invalidateQueries({ queryKey: ["movieContainingLists", movie?.id] });
       queryClient.invalidateQueries({ queryKey: ["movie"] });
@@ -253,6 +256,8 @@ function MovieDetailsRoute() {
       });
     },
     onSuccess: () => {
+      track("list_create", { type: "movie" });
+      track("list_item_add", { type: "movie", id: movie?.id });
       queryClient.invalidateQueries({ queryKey: ["movieLists", userId] });
       queryClient.invalidateQueries({ queryKey: ["movieListStatus", movie?.id, userId] });
       queryClient.invalidateQueries({ queryKey: ["movieContainingLists", movie?.id] });
@@ -273,14 +278,18 @@ function MovieDetailsRoute() {
   const currentStatus = progressQuery.data?.status;
 
   const setProgressMutation = useMutation({
-    mutationFn: (status: MovieProgressStatus) => {
+    mutationFn: async (status: MovieProgressStatus) => {
       const current = progressQuery.data;
 
       if (current && current.status === status) {
-        return api.delete(`${apiEndpoints.movieProgress}/${current.id}`);
+        await api.delete(`${apiEndpoints.movieProgress}/${current.id}`);
+        track("progress_delete", { type: "movie", id: movie?.id });
+        return;
       }
 
-      return api.post(apiEndpoints.movieProgress, { movieId: movie?.id, status });
+      const response = await api.post(apiEndpoints.movieProgress, { movieId: movie?.id, status });
+      track("progress_save", { type: "movie", id: movie?.id, status });
+      return response;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["movieProgress", movie?.id, userId] });

@@ -1,6 +1,7 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { track } from "@/dataxamas";
 import { type ApiTypes, api, apiEndpoints } from "@/lib/api.ts";
 import { useSession } from "@/lib/auth/client";
 
@@ -60,13 +61,14 @@ export function useFollowStatus(username: string, userId: string) {
   });
 }
 
-function useFollowMutation(endpoint: (id: string) => string) {
+function useFollowMutation(event: "follow" | "unfollow", endpoint: (id: string) => string) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (targetId: string) => api.post(endpoint(targetId)),
-    onSuccess: async () => {
+    onSuccess: async (_data, targetId) => {
+      track(event, { userId: targetId });
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["follow-status"] }),
         queryClient.invalidateQueries({ queryKey: ["followers"] }),
@@ -83,9 +85,9 @@ function useFollowMutation(endpoint: (id: string) => string) {
 }
 
 export function useFollowUser() {
-  return useFollowMutation(apiEndpoints.followUser);
+  return useFollowMutation("follow", apiEndpoints.followUser);
 }
 
 export function useUnfollowUser() {
-  return useFollowMutation(apiEndpoints.unfollowUser);
+  return useFollowMutation("unfollow", apiEndpoints.unfollowUser);
 }

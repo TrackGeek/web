@@ -8,6 +8,7 @@ import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import z from "zod";
+import { track } from "@/dataxamas";
 import { type ApiTypes, api, apiEndpoints } from "@/lib/api.ts";
 import { useSession } from "@/lib/auth/client";
 import { blockNonIntegerKeys, cn, registerInteger, toIntegerValue } from "@/lib/utils";
@@ -427,6 +428,7 @@ export function EpisodicContentModal({
               : { episode: e.episode, status: "Completed" },
           ),
         });
+        track("episodes_watch", { type: mediaType, id: mediaId, count: toAdd.length });
       }
 
       await Promise.all(
@@ -521,11 +523,14 @@ export function EpisodicContentModal({
 
       return api.post(cfg.progressEndpoint, body);
     },
-    onSuccess: invalidateProgress,
+    onSuccess: (_response, data) => {
+      track("progress_save", { type: mediaType, id: mediaId, status: STATUS_TO_ENUM[data.status] });
+      invalidateProgress();
+    },
   });
 
   const saveReviewMutation = useMutation({
-    mutationFn: (data: ReviewFormData) => {
+    mutationFn: async (data: ReviewFormData) => {
       const body: Record<string, unknown> = {
         [cfg.idKey]: mediaId,
         overall: Number(data.overall),
@@ -544,7 +549,15 @@ export function EpisodicContentModal({
 
       const existing = reviewQuery.data;
 
-      return existing ? api.patch(`${cfg.reviewEndpoint}/${existing.id}`, body) : api.post(cfg.reviewEndpoint, body);
+      if (existing) {
+        const response = await api.patch(`${cfg.reviewEndpoint}/${existing.id}`, body);
+        track("review_update", { type: mediaType, id: mediaId });
+        return response;
+      }
+
+      const response = await api.post(cfg.reviewEndpoint, body);
+      track("review_create", { type: mediaType, id: mediaId });
+      return response;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [cfg.keys.review, mediaId, userId] });
@@ -572,6 +585,7 @@ export function EpisodicContentModal({
       await Promise.all(ops);
     },
     onSuccess: () => {
+      track("progress_delete", { type: mediaType, id: mediaId });
       queryClient.invalidateQueries({ queryKey: [cfg.keys.progress, mediaId, userId] });
       queryClient.invalidateQueries({ queryKey: [cfg.keys.review, mediaId, userId] });
       queryClient.invalidateQueries({ queryKey: [cfg.keys.episodeWatch, mediaId, userId] });
@@ -591,7 +605,8 @@ export function EpisodicContentModal({
         ? api.delete(apiEndpoints.listItem(listId), { data: body })
         : api.post(apiEndpoints.listItem(listId), body);
     },
-    onSuccess: () => {
+    onSuccess: (_data, { isMember }) => {
+      if (!isMember) track("list_item_add", { type: mediaType, id: mediaId });
       queryClient.invalidateQueries({ queryKey: [cfg.keys.listStatus, mediaId, userId] });
       queryClient.invalidateQueries({ queryKey: [cfg.keys.containingLists, mediaId] });
       queryClient.invalidateQueries({ queryKey: [cfg.keys.root] });
@@ -601,7 +616,10 @@ export function EpisodicContentModal({
 
   const createListMutation = useMutation({
     mutationFn: (name: string) => api.post(apiEndpoints.list, { name, userId, type: cfg.listType }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: [cfg.keys.lists, userId] }),
+    onSuccess: () => {
+      track("list_create", { type: mediaType });
+      return queryClient.invalidateQueries({ queryKey: [cfg.keys.lists, userId] });
+    },
     onError: () => toast.error(t("api:INTERNAL_SERVER_ERROR")),
   });
 

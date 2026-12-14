@@ -39,6 +39,7 @@ import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { track } from "@/dataxamas";
 import { useToggleReviewReaction } from "@/hooks/review";
 import { type ApiTypes, api, apiEndpoints } from "@/lib/api.ts";
 import { useSession } from "@/lib/auth/client";
@@ -196,7 +197,8 @@ function TVShowDetailsPage() {
         ? api.delete(apiEndpoints.listItem(listId), { data: body })
         : api.post(apiEndpoints.listItem(listId), body);
     },
-    onSuccess: () => {
+    onSuccess: (_data, { isMember }) => {
+      if (!isMember) track("list_item_add", { type: "tv", id: item?.id });
       queryClient.invalidateQueries({ queryKey: ["tvListStatus", item?.id, userId] });
       queryClient.invalidateQueries({ queryKey: ["tvContainingLists", item?.id] });
     },
@@ -221,6 +223,8 @@ function TVShowDetailsPage() {
       });
     },
     onSuccess: () => {
+      track("list_create", { type: "tv" });
+      track("list_item_add", { type: "tv", id: item?.id });
       queryClient.invalidateQueries({ queryKey: ["tvLists", userId] });
       queryClient.invalidateQueries({ queryKey: ["tvListStatus", item?.id, userId] });
       queryClient.invalidateQueries({ queryKey: ["tvContainingLists", item?.id] });
@@ -278,6 +282,7 @@ function TVShowDetailsPage() {
         : api.post(apiEndpoints.addFavorite, body);
     },
     onSuccess: () => {
+      track(isFavorited ? "favorite_remove" : "favorite_add", { target: "tv", id: item?.id });
       queryClient.invalidateQueries({ queryKey: ["tvFavorite", item?.id, userId] });
       queryClient.invalidateQueries({ queryKey: ["favorites"] });
     },
@@ -327,6 +332,7 @@ function TVShowDetailsPage() {
         tvShowId: item?.id,
         episodes: [{ season, episode, status: "Completed" }],
       });
+      track("episodes_watch", { type: "tv", id: item?.id, count: 1 });
     },
     onSuccess: (_data, variables) => {
       if (!variables.watched) startWatchingIfNeeded();
@@ -344,7 +350,8 @@ function TVShowDetailsPage() {
         tvShowId: item?.id,
         episodes: episodes.map(({ season, episode }) => ({ season, episode, status: "Completed" })),
       }),
-    onSuccess: () => {
+    onSuccess: (_data, episodes) => {
+      track("episodes_watch", { type: "tv", id: item?.id, count: episodes.length });
       setBackfillPrompt(null);
       startWatchingIfNeeded();
 
@@ -406,6 +413,7 @@ function TVShowDetailsPage() {
           tvShowId: item?.id,
           episodes: episodes.map((episode) => ({ season: seasonNumber, episode, status: "Completed" })),
         });
+        track("episodes_watch", { type: "tv", id: item?.id, count: episodes.length });
 
         return;
       }
@@ -440,7 +448,8 @@ function TVShowDetailsPage() {
         data: { tvShowId: item?.id },
       });
     },
-    onSuccess: () => {
+    onSuccess: (_data, watched) => {
+      if (watched) track("episodes_watch", { type: "tv", id: item?.id, all: true });
       toast.success(t("library:progressUpdated"));
       return queryClient.invalidateQueries({ queryKey: ["tvEpisodeWatch", item?.id, userId] });
     },
@@ -469,19 +478,23 @@ function TVShowDetailsPage() {
   const currentStatus = progressQuery.data?.status;
 
   const setProgressMutation = useMutation({
-    mutationFn: (status: ProgressStatus) => {
+    mutationFn: async (status: ProgressStatus) => {
       const current = progressQuery.data;
 
       if (current && current.status === status) {
-        return api.delete(`${apiEndpoints.tvShowProgress}/${current.id}`);
+        await api.delete(`${apiEndpoints.tvShowProgress}/${current.id}`);
+        track("progress_delete", { type: "tv", id: item?.id });
+        return;
       }
 
-      return api.post(apiEndpoints.tvShowProgress, {
+      const response = await api.post(apiEndpoints.tvShowProgress, {
         tvShowId: item?.id,
         status,
         ...(status === "Watching" && { startedAt: new Date() }),
         ...(status === "Completed" && { completedAt: new Date() }),
       });
+      track("progress_save", { type: "tv", id: item?.id, status });
+      return response;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tvProgress", item?.id, userId] });

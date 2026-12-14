@@ -35,6 +35,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { track } from "@/dataxamas";
 import { REVIEW_CONTENT, useToggleReviewReaction } from "@/hooks/review";
 import { type ApiTypes, api, apiEndpoints } from "@/lib/api.ts";
 import { useSession } from "@/lib/auth/client";
@@ -345,7 +346,8 @@ function AnimeDetailsRoute() {
         ? api.delete(apiEndpoints.listItem(listId), { data: body })
         : api.post(apiEndpoints.listItem(listId), body);
     },
-    onSuccess: () => {
+    onSuccess: (_data, { isMember }) => {
+      if (!isMember) track("list_item_add", { type: "anime", id: anime?.id });
       queryClient.invalidateQueries({ queryKey: ["animeListStatus", anime?.id, userId] });
       queryClient.invalidateQueries({ queryKey: ["animeContainingLists", anime?.id] });
     },
@@ -370,6 +372,8 @@ function AnimeDetailsRoute() {
       });
     },
     onSuccess: () => {
+      track("list_create", { type: "anime" });
+      track("list_item_add", { type: "anime", id: anime?.id });
       queryClient.invalidateQueries({ queryKey: ["animeLists", userId] });
       queryClient.invalidateQueries({ queryKey: ["animeListStatus", anime?.id, userId] });
       queryClient.invalidateQueries({ queryKey: ["animeContainingLists", anime?.id] });
@@ -392,19 +396,23 @@ function AnimeDetailsRoute() {
   const currentStatus = progressQuery.data?.status;
 
   const setProgressMutation = useMutation({
-    mutationFn: (status: AnimeProgressStatus) => {
+    mutationFn: async (status: AnimeProgressStatus) => {
       const current = progressQuery.data;
 
       if (current && current.status === status) {
-        return api.delete(`${apiEndpoints.animeProgress}/${current.id}`);
+        await api.delete(`${apiEndpoints.animeProgress}/${current.id}`);
+        track("progress_delete", { type: "anime", id: anime?.id });
+        return;
       }
 
-      return api.post(apiEndpoints.animeProgress, {
+      const response = await api.post(apiEndpoints.animeProgress, {
         animeId: anime?.id,
         status,
         ...(status === "Watching" && { startedAt: new Date() }),
         ...(status === "Completed" && { completedAt: new Date() }),
       });
+      track("progress_save", { type: "anime", id: anime?.id, status });
+      return response;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["animeProgress", anime?.id, userId] });
@@ -476,6 +484,7 @@ function AnimeDetailsRoute() {
         animeId: anime?.id,
         episodes: [{ episode, status: "Completed" }],
       });
+      track("episodes_watch", { type: "anime", id: anime?.id, count: 1 });
     },
     onSuccess: (_data, variables) => {
       if (!variables.watched) startWatchingIfNeeded();
@@ -493,7 +502,8 @@ function AnimeDetailsRoute() {
         animeId: anime?.id,
         episodes: episodes.map((episode) => ({ episode, status: "Completed" })),
       }),
-    onSuccess: () => {
+    onSuccess: (_data, episodes) => {
+      track("episodes_watch", { type: "anime", id: anime?.id, count: episodes.length });
       setBackfillPrompt(null);
       startWatchingIfNeeded();
 
@@ -569,6 +579,7 @@ function AnimeDetailsRoute() {
         : api.post(apiEndpoints.addFavorite, body);
     },
     onSuccess: () => {
+      track(isFavorited ? "favorite_remove" : "favorite_add", { target: "anime", id: anime?.id });
       queryClient.invalidateQueries({ queryKey: ["animeFavorite", anime?.id, userId] });
       queryClient.invalidateQueries({ queryKey: ["favorites"] });
     },

@@ -1,4 +1,5 @@
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { track } from "@/dataxamas";
 import { type ApiTypes, api, apiEndpoints } from "@/lib/api.ts";
 
 const ITEMS_PER_PAGE = 10;
@@ -209,7 +210,11 @@ export function useUpdateReview(contentType: ApiTypes.ReviewContentType, userId:
   return useMutation({
     mutationFn: ({ reviewId, payload }: { reviewId: string; payload: Record<string, unknown> }) =>
       api.patch(`${config.endpoint}/${reviewId}`, payload),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: userReviewsQueryKey(contentType, userId) }),
+    onSuccess: (_data, { payload }) => {
+      const mediaId = payload[`${config.mediaKey}Id`];
+      track("review_update", { type: contentType, id: typeof mediaId === "string" ? mediaId : undefined });
+      return queryClient.invalidateQueries({ queryKey: userReviewsQueryKey(contentType, userId) });
+    },
   });
 }
 

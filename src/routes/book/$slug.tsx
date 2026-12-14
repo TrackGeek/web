@@ -28,6 +28,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { track } from "@/dataxamas";
 import { useToggleReviewReaction } from "@/hooks/review";
 import { type ApiTypes, api, apiEndpoints } from "@/lib/api.ts";
 import { useSession } from "@/lib/auth/client";
@@ -205,7 +206,8 @@ function BookDetailsRoute() {
         ? api.delete(apiEndpoints.listItem(listId), { data: body })
         : api.post(apiEndpoints.listItem(listId), body);
     },
-    onSuccess: () => {
+    onSuccess: (_data, { isMember }) => {
+      if (!isMember) track("list_item_add", { type: "book", id: book?.id });
       queryClient.invalidateQueries({ queryKey: ["bookListStatus", book?.id, userId] });
       queryClient.invalidateQueries({ queryKey: ["bookContainingLists", book?.id] });
     },
@@ -225,6 +227,8 @@ function BookDetailsRoute() {
       await api.post(apiEndpoints.listItem(newList.id), { type: "Book", listId: newList.id, userId, bookId: book?.id });
     },
     onSuccess: () => {
+      track("list_create", { type: "book" });
+      track("list_item_add", { type: "book", id: book?.id });
       queryClient.invalidateQueries({ queryKey: ["bookLists", userId] });
       queryClient.invalidateQueries({ queryKey: ["bookListStatus", book?.id, userId] });
       queryClient.invalidateQueries({ queryKey: ["bookContainingLists", book?.id] });
@@ -247,19 +251,23 @@ function BookDetailsRoute() {
   const currentStatus = progressQuery.data?.status;
 
   const setProgressMutation = useMutation({
-    mutationFn: (status: ProgressStatus) => {
+    mutationFn: async (status: ProgressStatus) => {
       const current = progressQuery.data;
 
       if (current && current.status === status) {
-        return api.delete(`${apiEndpoints.bookProgress}/${current.id}`);
+        await api.delete(`${apiEndpoints.bookProgress}/${current.id}`);
+        track("progress_delete", { type: "book", id: book?.id });
+        return;
       }
 
-      return api.post(apiEndpoints.bookProgress, {
+      const response = await api.post(apiEndpoints.bookProgress, {
         bookId: book?.id,
         status,
         ...(status === "Reading" && { startedAt: new Date() }),
         ...(status === "Completed" && { completedAt: new Date() }),
       });
+      track("progress_save", { type: "book", id: book?.id, status });
+      return response;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["bookProgress", book?.id, userId] });
@@ -292,6 +300,7 @@ function BookDetailsRoute() {
         : api.post(apiEndpoints.addFavorite, body);
     },
     onSuccess: () => {
+      track(isFavorited ? "favorite_remove" : "favorite_add", { target: "book", id: book?.id });
       queryClient.invalidateQueries({ queryKey: ["bookFavorite", book?.id, userId] });
       queryClient.invalidateQueries({ queryKey: ["favorites"] });
     },

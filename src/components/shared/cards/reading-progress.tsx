@@ -3,6 +3,7 @@ import { useIsMutating, useMutation, useQueryClient } from "@tanstack/react-quer
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { track } from "@/dataxamas";
 import { type ApiTypes, api, apiEndpoints } from "@/lib/api";
 import { useSession } from "@/lib/auth/client";
 import { cn } from "@/lib/utils";
@@ -31,6 +32,7 @@ export function CardReadingProgress({ progress, status, userId, mediaId, mediaTy
         status,
         chaptersRead: progress.current + 1,
       });
+      track("progress_increment", { type: mediaType, id: mediaId });
     },
     onSuccess: async () => {
       await Promise.all([

@@ -29,6 +29,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { track } from "@/dataxamas";
 import { useToggleReviewReaction } from "@/hooks/review";
 import { type ApiTypes, api, apiEndpoints } from "@/lib/api.ts";
 import { useSession } from "@/lib/auth/client";
@@ -158,19 +159,23 @@ function MangaDetailsRoute() {
   const currentStatus = progressQuery.data?.status;
 
   const setProgressMutation = useMutation({
-    mutationFn: (status: ApiTypes.ProgressStatus) => {
+    mutationFn: async (status: ApiTypes.ProgressStatus) => {
       const current = progressQuery.data;
 
       if (current && current.status === status) {
-        return api.delete(`${apiEndpoints.mangaProgress}/${current.id}`);
+        await api.delete(`${apiEndpoints.mangaProgress}/${current.id}`);
+        track("progress_delete", { type: "manga", id: manga?.id });
+        return;
       }
 
-      return api.post(apiEndpoints.mangaProgress, {
+      const response = await api.post(apiEndpoints.mangaProgress, {
         mangaId: manga?.id,
         status,
         ...(status === "Reading" && { startedAt: new Date() }),
         ...(status === "Completed" && { completedAt: new Date() }),
       });
+      track("progress_save", { type: "manga", id: manga?.id, status });
+      return response;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["mangaProgress", manga?.id, userId] });
@@ -212,6 +217,7 @@ function MangaDetailsRoute() {
         : api.post(apiEndpoints.addFavorite, body);
     },
     onSuccess: () => {
+      track(isFavorited ? "favorite_remove" : "favorite_add", { target: "manga", id: manga?.id });
       queryClient.invalidateQueries({ queryKey: ["mangaFavorite", manga?.id, userId] });
       queryClient.invalidateQueries({ queryKey: ["favorites"] });
     },
@@ -250,7 +256,8 @@ function MangaDetailsRoute() {
         ? api.delete(apiEndpoints.listItem(listId), { data: body })
         : api.post(apiEndpoints.listItem(listId), body);
     },
-    onSuccess: () => {
+    onSuccess: (_data, { isMember }) => {
+      if (!isMember) track("list_item_add", { type: "manga", id: manga?.id });
       queryClient.invalidateQueries({ queryKey: ["mangaListStatus", manga?.id, userId] });
       queryClient.invalidateQueries({ queryKey: ["mangaContainingLists", manga?.id] });
     },
@@ -275,6 +282,8 @@ function MangaDetailsRoute() {
       });
     },
     onSuccess: () => {
+      track("list_create", { type: "manga" });
+      track("list_item_add", { type: "manga", id: manga?.id });
       queryClient.invalidateQueries({ queryKey: ["mangaLists", userId] });
       queryClient.invalidateQueries({ queryKey: ["mangaListStatus", manga?.id, userId] });
       queryClient.invalidateQueries({ queryKey: ["mangaContainingLists", manga?.id] });

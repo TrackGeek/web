@@ -14,6 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { track } from "@/dataxamas";
 import { useUnreadNotificationsCount } from "@/hooks/notification";
 import { useProgressionToasts } from "@/hooks/progression-toasts";
 import { startTour } from "@/hooks/use-product-tour";
@@ -149,6 +150,8 @@ export function UserDropdown() {
               await signOut({
                 fetchOptions: {
                   onSuccess: () => {
+                    track("sign_out");
+
                     navigate({ to: "/", search: { landing: "true" } });
 
                     toast.success(t("auth:logoutSuccessful"));

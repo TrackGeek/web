@@ -17,6 +17,7 @@ import {
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
+import { track } from "@/dataxamas";
 import { getLastUsedLoginMethod, isTwoFactorRedirect, requestPasswordReset, signIn, signUp } from "@/lib/auth/client";
 import { type AuthModalTab, setAuthModalOpen, setAuthModalStep, useAuthModal } from "@/lib/auth/modal";
 import { authProviders } from "@/lib/auth/providers";
@@ -126,6 +127,8 @@ export function AuthModal({ showTrigger = true }: { showTrigger?: boolean }) {
       return;
     }
 
+    track("sign_in", { method: "email" });
+
     toast.success(t("auth:loginSuccessful"));
 
     passwordForm.reset();
@@ -148,6 +151,8 @@ export function AuthModal({ showTrigger = true }: { showTrigger?: boolean }) {
 
       return;
     }
+
+    track("sign_up", { method: "email" });
 
     const loginData = await signIn.email({
       email: formData.email,
@@ -184,6 +189,8 @@ export function AuthModal({ showTrigger = true }: { showTrigger?: boolean }) {
 
       return;
     }
+
+    track("sign_in", { method: "passkey" });
 
     toast.success(t("auth:loginSuccessful"));
 
@@ -243,6 +250,8 @@ export function AuthModal({ showTrigger = true }: { showTrigger?: boolean }) {
 
     signIn.passkey({ autoFill: true }).then((data) => {
       if (cancelled || !data || data.error) return;
+
+      track("sign_in", { method: "passkey" });
 
       toast.success(t("auth:loginSuccessful"));
 

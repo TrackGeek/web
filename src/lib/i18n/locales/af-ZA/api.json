@@ -70,5 +70,6 @@
     "FAILED_TO_UPDATE_PASSKEY": "Failed to update this passkey. Please try again.",
     "PREVIOUSLY_REGISTERED": "This passkey is already registered on your account."
   },
-  "INVALID_BOOK_COVER": "This edition has no available cover or does not belong to this book."
+  "INVALID_BOOK_COVER": "This edition has no available cover or does not belong to this book.",
+  "USER_CANNOT_CHANGE_OWN_ROLE": "You can't change your own role."
 }

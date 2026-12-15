@@ -36,7 +36,7 @@ const magicLinkSchema = z.object({
 
 const registerSchema = z
   .object({
-    name: z.string().min(2),
+    name: z.string().trim().min(2).max(50),
     email: z.email(),
     password: z.string().min(8),
     confirmPassword: z.string().min(8),
@@ -492,6 +492,7 @@ export function AuthModal({ showTrigger = true }: { showTrigger?: boolean }) {
                         id="name"
                         type="text"
                         placeholder="John Doe"
+                        maxLength={50}
                         disabled={registerForm.formState.isSubmitting}
                         {...registerForm.register("name")}
                       />

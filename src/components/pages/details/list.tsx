@@ -1,9 +1,10 @@
 import { Icon } from "@iconify/react";
-import { Image } from "@unpic/react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { AvatarPicture } from "@/components/shared/avatar-picture";
+import { Avatar } from "@/components/ui/avatar";
 import type { ApiTypes } from "@/lib/api.ts";
+import { getInitialsFromName } from "@/lib/utils";
 import { listItemToLink } from "@/lib/utils/list-item";
 import { ListCoverGroup } from "./list-cover-group";
 import { ListItemsModal } from "./list-items-modal";
@@ -63,17 +64,13 @@ export function ListGroupItem({ group, editable = false }: ListGroupItemProps) {
 
           <div className="flex items-center gap-2 border-t border-border/50 pt-3">
             <Avatar size="sm">
-              {first.user.profile?.avatarUrl ? (
-                <Image
-                  className="aspect-square size-full"
-                  src={first.user.profile.avatarUrl}
-                  width={24}
-                  height={24}
-                  alt={first.user.name}
-                />
-              ) : (
-                <AvatarFallback>{first.user.name.charAt(0)}</AvatarFallback>
-              )}
+              <AvatarPicture
+                src={first.user.profile?.avatarUrl}
+                width={24}
+                height={24}
+                alt={first.user.name}
+                fallback={getInitialsFromName(first.user.name)}
+              />
             </Avatar>
             <p className="line-clamp-1 text-sm font-medium text-muted-foreground">{first.user.name}</p>
           </div>

@@ -2,6 +2,7 @@ import { Icon } from "@iconify/react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ListGroupItem } from "@/components/pages/details/list";
+import { ListError } from "@/components/shared/list-error";
 import { SearchInput } from "@/components/shared/search-input";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -47,6 +48,8 @@ export function UserListsTab({ userId, isOwner }: { userId: string; isOwner: boo
             <ListSkeleton key={index} />
           ))}
         </div>
+      ) : listsQuery.isError ? (
+        <ListError onRetry={() => listsQuery.refetch()} />
       ) : groups.length === 0 ? (
         <Empty className="border-0">
           <EmptyHeader>

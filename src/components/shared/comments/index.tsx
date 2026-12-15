@@ -1,14 +1,13 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Icon } from "@iconify/react";
 import { Link } from "@tanstack/react-router";
-import { Image } from "@unpic/react";
-import { formatDistanceToNow } from "date-fns";
 import { useId, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import z from "zod";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { AvatarPicture } from "@/components/shared/avatar-picture";
+import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -36,13 +35,15 @@ import type { ApiTypes } from "@/lib/api.ts";
 import { useSession } from "@/lib/auth/client";
 import { AVATAR_FRAME_CLASSES, hasAvatarFrame } from "@/lib/cosmetics";
 import { QUICK_REACTIONS } from "@/lib/reactions";
-import { cn } from "@/lib/utils";
+import { cn, getInitialsFromName } from "@/lib/utils";
+import { formatCount, formatRelativeTime } from "@/lib/utils/date";
 import { useInfiniteScroll } from "@/lib/utils/useInfiniteScroll.ts";
 import { ReportDialog } from "../report-dialog";
 import { TranslatableMarkdown } from "../translatable-markdown";
 import { Markdown } from "./markdown";
 
 const MAX_LENGTH = 500;
+const MAX_INDENT_DEPTH = 2;
 
 type CommentsProps = CommentTarget & {
   containerClassName?: string;
@@ -264,6 +265,7 @@ function CommentItem({
   toggleReaction,
   onAdd,
   onDelete,
+  depth = 0,
 }: {
   comment: ApiTypes.Comment;
   canComment: boolean;
@@ -274,8 +276,9 @@ function CommentItem({
   toggleReaction: ToggleReaction;
   onAdd: (input: AddCommentInput, onSuccess?: () => void) => void;
   onDelete: (comment: ApiTypes.Comment) => void;
+  depth?: number;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [replying, setReplying] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [reporting, setReporting] = useState(false);
@@ -302,17 +305,13 @@ function CommentItem({
           AVATAR_FRAME_CLASSES[comment.user.profile.avatarFrame ?? "none"],
         )}
       >
-        {comment.user.profile.avatarUrl ? (
-          <Image
-            className="aspect-square size-full"
-            src={comment.user.profile.avatarUrl}
-            width={36}
-            height={36}
-            alt={comment.user.username}
-          />
-        ) : (
-          <AvatarFallback>{(comment.user.username || "?").charAt(0).toUpperCase()}</AvatarFallback>
-        )}
+        <AvatarPicture
+          src={comment.user.profile.avatarUrl}
+          width={36}
+          height={36}
+          alt={comment.user.username}
+          fallback={getInitialsFromName(comment.user.username || "?")}
+        />
       </Avatar>
 
       <div className="min-w-0 flex-1 flex flex-col gap-1">
@@ -336,7 +335,7 @@ function CommentItem({
               </Badge>
             )}
             <time className="shrink-0 text-xs text-muted-foreground" dateTime={comment.createdAt}>
-              • {formatDistanceToNow(new Date(comment.createdAt), { addSuffix: true })}
+              • {formatRelativeTime(comment.createdAt, i18n.language)}
             </time>
           </div>
 
@@ -349,7 +348,7 @@ function CommentItem({
                     size="icon"
                     type="button"
                     aria-label={t("common:showMore")}
-                    className="size-6 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 transition-opacity text-muted-foreground"
+                    className="size-6 opacity-0 pointer-coarse:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 transition-opacity text-muted-foreground"
                   >
                     <Icon icon="lucide:ellipsis" className="size-4" />
                   </Button>
@@ -378,20 +377,19 @@ function CommentItem({
         </div>
 
         {comment.isSpoiler && !revealed ? (
-          <button
-            type="button"
-            onClick={() => setRevealed(true)}
-            className="relative w-full overflow-hidden rounded-md border border-dashed border-border bg-muted/40 py-4 text-left"
-            aria-label={t("comments:spoilerReveal")}
-          >
-            <div className="pointer-events-none select-none px-3 blur-sm">
+          <div className="relative w-full overflow-hidden rounded-md border border-dashed border-border bg-muted/40 py-4 text-left">
+            <div aria-hidden="true" className="pointer-events-none select-none px-3 blur-sm">
               <Markdown>{comment.content}</Markdown>
             </div>
-            <span className="absolute inset-0 flex items-center justify-center gap-1.5 text-xs font-medium text-muted-foreground">
+            <button
+              type="button"
+              onClick={() => setRevealed(true)}
+              className="absolute inset-0 flex cursor-pointer items-center justify-center gap-1.5 text-xs font-medium text-muted-foreground"
+            >
               <Icon icon="lucide:eye-off" className="size-3.5" />
               {t("comments:spoilerReveal")}
-            </span>
-          </button>
+            </button>
+          </div>
         ) : (
           <TranslatableMarkdown>{comment.content}</TranslatableMarkdown>
         )}
@@ -419,7 +417,11 @@ function CommentItem({
                   )}
                 >
                   <span className="leading-none">{emoji}</span>
-                  {count > 0 && <span className="text-xs text-muted-foreground">{count}</span>}
+                  {count > 0 && (
+                    <span className="text-xs tabular-nums text-muted-foreground">
+                      {formatCount(count, i18n.language, true)}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -454,7 +456,7 @@ function CommentItem({
         )}
 
         {replies.length > 0 && (
-          <div className="mt-3 flex flex-col gap-4 border-l border-border/50 pl-4">
+          <div className={cn("mt-3 flex flex-col gap-4", depth < MAX_INDENT_DEPTH && "border-l border-border/50 pl-4")}>
             {replies.map((reply) => (
               <CommentItem
                 key={reply.id}
@@ -467,6 +469,7 @@ function CommentItem({
                 toggleReaction={toggleReaction}
                 onAdd={onAdd}
                 onDelete={onDelete}
+                depth={depth + 1}
               />
             ))}
           </div>

@@ -1,15 +1,16 @@
 import { Icon } from "@iconify/react";
 import { Link } from "@tanstack/react-router";
 import { Image } from "@unpic/react";
-import { formatDistanceToNow } from "date-fns";
 import { useTranslation } from "react-i18next";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { AvatarPicture } from "@/components/shared/avatar-picture";
+import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import type { ApiTypes } from "@/lib/api.ts";
 import { AVATAR_BLUR } from "@/lib/image";
-import { cn, getInitialsFromName } from "@/lib/utils";
+import { cn, getInitialsFromName, safeExternalUrl } from "@/lib/utils";
+import { formatRelativeTime } from "@/lib/utils/date";
 import { normalizeReleaseNotification, type ReleaseNotificationData } from "./normalize-release";
 
 interface NotificationItemProps {
@@ -20,7 +21,7 @@ interface NotificationItemProps {
 }
 
 export function NotificationItem({ notification, isPending, onToggleRead, onDelete }: NotificationItemProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const { actor, reaction, comment, metadata } = notification;
   const isRead = notification.readAt !== null;
@@ -38,7 +39,7 @@ export function NotificationItem({ notification, isPending, onToggleRead, onDele
 
   const timestamp = (
     <time className="text-xs text-muted-foreground" dateTime={notification.createdAt}>
-      {formatDistanceToNow(new Date(notification.createdAt), { addSuffix: true })}
+      {formatRelativeTime(notification.createdAt, i18n.language)}
     </time>
   );
 
@@ -55,18 +56,14 @@ export function NotificationItem({ notification, isPending, onToggleRead, onDele
           </div>
         ) : (
           <Avatar className="size-9 border border-border/50 shrink-0">
-            {actor.profile?.avatarUrl ? (
-              <Image
-                className="aspect-square size-full"
-                src={actor.profile.avatarUrl}
-                width={36}
-                height={36}
-                background={AVATAR_BLUR}
-                alt={actor.username}
-              />
-            ) : (
-              <AvatarFallback>{getInitialsFromName(actor.name)}</AvatarFallback>
-            )}
+            <AvatarPicture
+              src={actor.profile?.avatarUrl}
+              width={36}
+              height={36}
+              background={AVATAR_BLUR}
+              alt={actor.username}
+              fallback={getInitialsFromName(actor.name)}
+            />
           </Avatar>
         )}
 
@@ -131,9 +128,9 @@ export function NotificationItem({ notification, isPending, onToggleRead, onDele
 
               {isSystem && systemDescription && <p className="text-sm text-muted-foreground">{systemDescription}</p>}
 
-              {isSystem && metadata?.url && (
+              {isSystem && safeExternalUrl(metadata?.url) && (
                 <a
-                  href={metadata.url}
+                  href={safeExternalUrl(metadata?.url)}
                   className="text-sm text-primary hover:underline w-fit"
                   target="_blank"
                   rel="noreferrer"

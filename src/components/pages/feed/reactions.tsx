@@ -5,6 +5,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import type { ApiTypes } from "@/lib/api";
 import { useSession } from "@/lib/auth/client";
 import { QUICK_REACTIONS } from "@/lib/reactions";
+import { formatCount } from "@/lib/utils/date";
 
 interface ActivityReactionsProps {
   activityId?: string;
@@ -79,7 +80,9 @@ export function ActivityReactions({
         <span aria-hidden="true" className="text-base leading-none">
           {emoji}
         </span>
-        {count > 0 && <span className="text-xs tabular-nums text-muted-foreground">{count}</span>}
+        {count > 0 && (
+          <span className="text-xs tabular-nums text-muted-foreground">{formatCount(count, i18n.language, true)}</span>
+        )}
         {compact && active && <Icon icon="lucide:check" aria-hidden="true" className="size-3 text-primary" />}
       </button>
     );

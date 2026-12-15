@@ -70,7 +70,7 @@ export function MessageBubble({ message, isOwn, isRead = false, onDelete }: Mess
                 size="icon"
                 type="button"
                 aria-label={t("chat:messageOptions")}
-                className="size-6 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 transition-opacity text-muted-foreground"
+                className="size-6 opacity-0 pointer-coarse:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 transition-opacity text-muted-foreground"
               >
                 <Icon icon="lucide:ellipsis" className="size-4" />
               </Button>

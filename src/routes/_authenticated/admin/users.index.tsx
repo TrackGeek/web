@@ -1,7 +1,7 @@
 import { Icon } from "@iconify/react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { createColumnHelper, FlexRender, tableFeatures, useTable } from "@tanstack/react-table";
-import { format, formatDistanceToNow } from "date-fns";
+import { format } from "date-fns";
 import { parseAsInteger, parseAsStringLiteral, useQueryState } from "nuqs";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -16,6 +16,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useAdminUsers } from "@/hooks/admin";
 import type { ApiTypes } from "@/lib/api";
+import { formatRelativeTime } from "@/lib/utils/date";
 import { seo } from "@/lib/utils/seo";
 import { useDebounce } from "@/lib/utils/useDebounce";
 
@@ -41,7 +42,7 @@ export const Route = createFileRoute("/_authenticated/admin/users/")({
 });
 
 function AdminUsersRoute() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const [search, setSearch] = useQueryState("q", { defaultValue: "" });
   const [role, setRole] = useQueryState("role", parseAsStringLiteral(ROLES));
@@ -125,7 +126,7 @@ function AdminUsersRoute() {
           header: () => t("admin:lastActive"),
           cell: (info) => (
             <span className="text-sm" title={format(new Date(info.row.original.lastActiveAt), "dd/MM/yyyy HH:mm")}>
-              {formatDistanceToNow(new Date(info.row.original.lastActiveAt), { addSuffix: true })}
+              {formatRelativeTime(info.row.original.lastActiveAt, i18n.language)}
             </span>
           ),
         }),
@@ -137,7 +138,7 @@ function AdminUsersRoute() {
           ),
         }),
       ]),
-    [t],
+    [t, i18n.language],
   );
 
   const table = useTable({ features, columns, data: users });

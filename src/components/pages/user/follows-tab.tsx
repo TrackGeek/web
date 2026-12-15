@@ -1,14 +1,16 @@
 import { Icon } from "@iconify/react";
 import { Link } from "@tanstack/react-router";
-import { Image } from "@unpic/react";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { FollowButton } from "@/components/pages/user/follow-button";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { AvatarPicture } from "@/components/shared/avatar-picture";
+import { ListError } from "@/components/shared/list-error";
+import { Avatar } from "@/components/ui/avatar";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useFollowers, useFollowing } from "@/hooks/follow";
 import type { ApiTypes } from "@/lib/api";
+import { getInitialsFromName } from "@/lib/utils";
 
 type FollowsVariant = "followers" | "following";
 
@@ -50,6 +52,8 @@ function FollowsList({ userId, variant }: { userId: string; variant: FollowsVari
     <div className="flex flex-col gap-3">
       {query.isLoading ? (
         Array.from({ length: 8 }).map((_, index) => <FollowSkeleton key={index} />)
+      ) : query.isError ? (
+        <ListError onRetry={() => query.refetch()} />
       ) : users.length === 0 ? (
         <Empty className="border-0">
           <EmptyHeader>
@@ -62,19 +66,18 @@ function FollowsList({ userId, variant }: { userId: string; variant: FollowsVari
         </Empty>
       ) : (
         users.map((user) => (
-          <div key={user.id} className="flex items-center gap-3">
+          <div
+            key={user.id}
+            className="flex items-center gap-3 [contain-intrinsic-size:auto_40px] [content-visibility:auto]"
+          >
             <Avatar className="size-9 shrink-0 border border-border/50">
-              {user.profile.avatarUrl ? (
-                <Image
-                  className="aspect-square size-full"
-                  src={user.profile.avatarUrl}
-                  width={36}
-                  height={36}
-                  alt={user.username}
-                />
-              ) : (
-                <AvatarFallback>{(user.username || "?").charAt(0).toUpperCase()}</AvatarFallback>
-              )}
+              <AvatarPicture
+                src={user.profile.avatarUrl}
+                width={36}
+                height={36}
+                alt={user.username}
+                fallback={getInitialsFromName(user.username || "?")}
+              />
             </Avatar>
 
             <div className="min-w-0 flex-1 flex flex-col">

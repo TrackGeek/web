@@ -1,10 +1,10 @@
 import { Icon } from "@iconify/react";
-import { Image } from "@unpic/react";
+import { AvatarPicture } from "@/components/shared/avatar-picture";
 import { PresenceDot } from "@/components/shared/presence/presence-dot";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar } from "@/components/ui/avatar";
 import { usePresence } from "@/hooks/presence";
 import type { ApiTypes } from "@/lib/api";
-import { cn } from "@/lib/utils";
+import { cn, getInitialsFromName } from "@/lib/utils";
 
 interface ChatAvatarProps {
   user: ApiTypes.ChatUser | null;
@@ -21,23 +21,15 @@ export function ChatAvatar({ user, size = 40, className, showPresence = false, f
 
   const avatar = (
     <Avatar className={cn("shrink-0 border border-border/50", className)} style={{ width: size, height: size }}>
-      {user?.profile?.avatarUrl ? (
-        <Image
-          className="aspect-square size-full"
-          src={user.profile.avatarUrl}
-          width={size}
-          height={size}
-          alt={user.username}
-        />
-      ) : (
-        <AvatarFallback>
-          {user ? (
-            (user.username || "?").charAt(0).toUpperCase()
-          ) : (
-            <Icon icon="lucide:user-round-x" className="size-1/2" />
-          )}
-        </AvatarFallback>
-      )}
+      <AvatarPicture
+        src={user?.profile?.avatarUrl}
+        width={size}
+        height={size}
+        alt={user?.username ?? ""}
+        fallback={
+          user ? getInitialsFromName(user.username || "?") : <Icon icon="lucide:user-round-x" className="size-1/2" />
+        }
+      />
     </Avatar>
   );
 

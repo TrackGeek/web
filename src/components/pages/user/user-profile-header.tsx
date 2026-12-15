@@ -1,14 +1,14 @@
 import { Icon } from "@iconify/react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Image } from "@unpic/react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { AvatarPicture } from "@/components/shared/avatar-picture";
 import { PresenceDot } from "@/components/shared/presence/presence-dot";
 import { PresenceLabel } from "@/components/shared/presence/presence-label";
 import { ReportDialog } from "@/components/shared/report-dialog";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useStartChatConversation } from "@/hooks/chat";
@@ -18,6 +18,7 @@ import { useSession } from "@/lib/auth/client";
 import { AVATAR_FRAME_CLASSES, hasAvatarFrame, isGradientColor } from "@/lib/cosmetics";
 import { AVATAR_BLUR } from "@/lib/image";
 import { cn, getInitialsFromName } from "@/lib/utils";
+import { formatCount } from "@/lib/utils/date";
 
 export interface UserProfileHeaderProps {
   user: ApiTypes.User;
@@ -121,40 +122,41 @@ export function UserProfileHeader({ user, username, onUserRefresh, onActiveTabCh
             AVATAR_FRAME_CLASSES[user.profile.avatarFrame ?? "none"],
           )}
         >
-          {user.profile.avatarUrl ? (
-            <Image
-              className="aspect-square size-full"
-              src={user.profile.avatarUrl}
-              width={160}
-              height={160}
-              background={AVATAR_BLUR}
-              alt={user.name ?? ""}
-            />
-          ) : (
-            <AvatarFallback className="text-4xl">{getInitialsFromName(user.name ?? "")}</AvatarFallback>
-          )}
+          <AvatarPicture
+            src={user.profile.avatarUrl}
+            width={160}
+            height={160}
+            background={AVATAR_BLUR}
+            alt={user.name ?? ""}
+            fallback={getInitialsFromName(user.name ?? "")}
+            fallbackClassName="text-4xl"
+          />
         </Avatar>
         <PresenceDot presence={presence} className="absolute bottom-3 right-3 size-5 ring-background" />
       </div>
 
-      <div className="flex justify-between gap-4 w-full flex-col items-start lg:flex-row lg:items-center">
-        <div className="flex flex-col items-start gap-1">
-          <div className="flex items-center gap-2">
-            <span className="text-3xl font-bold text-card-foreground">{user.name}</span>
+      <div className="flex min-w-0 justify-between gap-4 w-full flex-col items-start lg:flex-row lg:items-center">
+        <div className="flex min-w-0 max-w-full flex-col items-start gap-1">
+          <div className="flex max-w-full flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="min-w-0 max-w-full text-3xl font-bold text-card-foreground wrap-anywhere">
+              {user.name}
+            </span>
 
-            <Badge variant="secondary" className="gap-1">
+            <Badge variant="secondary" className="shrink-0 gap-1">
               {t("xp:levelShort", { level: user.xp.level })}
             </Badge>
 
             {user.profile.title && user.profile.title !== "none" && (
-              <Badge variant="outline">{t(`cosmetics:titles.${user.profile.title}`)}</Badge>
+              <Badge variant="outline" className="shrink-0">
+                {t(`cosmetics:titles.${user.profile.title}`)}
+              </Badge>
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex max-w-full flex-wrap items-center gap-x-2 gap-y-1">
             <button
               type="button"
-              className="text-md text-accent-foreground block cursor-pointer hover:underline"
+              className="text-md text-accent-foreground block min-w-0 max-w-full cursor-pointer wrap-anywhere text-left hover:underline"
               onClick={() => {
                 navigator.clipboard.writeText(`${user.username}`);
                 toast.success(t("user:copyProfileUsernameSuccess"));
@@ -172,7 +174,7 @@ export function UserProfileHeader({ user, username, onUserRefresh, onActiveTabCh
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="text-sm text-muted-foreground">
               {t("common:joinedAt")} {new Date(user.createdAt).toLocaleDateString(i18n.language)}
             </span>
@@ -193,9 +195,9 @@ export function UserProfileHeader({ user, username, onUserRefresh, onActiveTabCh
           </div>
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex max-w-full flex-wrap items-center gap-4">
           <div className="flex-1 flex items-center justify-center">
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={async () => {
@@ -209,18 +211,22 @@ export function UserProfileHeader({ user, username, onUserRefresh, onActiveTabCh
                     document.getElementById("medals-card")?.scrollIntoView({ behavior: "smooth", block: "start" }),
                   );
                 }}
-                className="bg-muted px-3 py-1 rounded-full text-sm cursor-pointer"
+                className="bg-muted px-3 py-1 rounded-full text-sm cursor-pointer whitespace-nowrap"
               >
-                <strong className="font-semibold text-card-foreground">{user.userMedals.length}</strong>
-                <span className="text-muted-foreground ml-2">{t("user:medals")}</span>
+                <strong className="font-semibold tabular-nums text-card-foreground">
+                  {formatCount(user.userMedals.length, i18n.language, true)}
+                </strong>
+                <span className="text-muted-foreground ml-2">{t("user:medal", { count: user.userMedals.length })}</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => onActiveTabChange("followers")}
-                className="bg-muted px-3 py-1 rounded-full text-sm cursor-pointer"
+                className="bg-muted px-3 py-1 rounded-full text-sm cursor-pointer whitespace-nowrap"
               >
-                <strong className="font-semibold text-card-foreground">{user._count.followers || 0}</strong>
+                <strong className="font-semibold tabular-nums text-card-foreground">
+                  {formatCount(user._count.followers || 0, i18n.language, true)}
+                </strong>
                 <span className="text-muted-foreground ml-2">
                   {t("user:follower", { count: user._count.followers || 0 })}
                 </span>
@@ -229,9 +235,11 @@ export function UserProfileHeader({ user, username, onUserRefresh, onActiveTabCh
               <button
                 type="button"
                 onClick={() => onActiveTabChange("following")}
-                className="bg-muted px-3 py-1 rounded-full text-sm cursor-pointer"
+                className="bg-muted px-3 py-1 rounded-full text-sm cursor-pointer whitespace-nowrap"
               >
-                <strong className="font-semibold text-card-foreground">{user._count.following || 0}</strong>
+                <strong className="font-semibold tabular-nums text-card-foreground">
+                  {formatCount(user._count.following || 0, i18n.language, true)}
+                </strong>
                 <span className="text-muted-foreground ml-2">{t("common:following")}</span>
               </button>
             </div>

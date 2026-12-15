@@ -1,9 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import { Image } from "@unpic/react";
 import { Trans, useTranslation } from "react-i18next";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { AvatarPicture } from "@/components/shared/avatar-picture";
+import { Avatar } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
 import type { ApiTypes } from "@/lib/api";
+import { getInitialsFromName } from "@/lib/utils";
 import { ActivityCover } from "./activity-cover";
 import type { FeedItemData, FeedProfile } from "./normalize";
 import { ActivityReactions } from "./reactions";
@@ -54,17 +55,14 @@ export function ActivityItem({
             className="flex min-h-11 min-w-0 max-w-full items-center gap-2 self-start rounded-md hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             <Avatar size="sm" className="shrink-0">
-              {profile.avatarURL ? (
-                <Image
-                  src={profile.avatarURL}
-                  width={24}
-                  height={24}
-                  className="size-6 shrink-0 rounded-full object-cover"
-                  alt=""
-                />
-              ) : (
-                <AvatarFallback>{profile.name.charAt(0)}</AvatarFallback>
-              )}
+              <AvatarPicture
+                src={profile.avatarURL}
+                width={24}
+                height={24}
+                className="size-6 shrink-0 rounded-full"
+                alt=""
+                fallback={getInitialsFromName(profile.name)}
+              />
             </Avatar>
             <span className="min-w-0 truncate text-sm font-semibold">{profile.name}</span>
           </Link>

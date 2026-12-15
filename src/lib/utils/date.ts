@@ -101,3 +101,11 @@ export function formatDuration(milliseconds: number): string {
 
   return `${hours}:${String(minutes).padStart(2, "0")}:${paddedSeconds}`;
 }
+
+export function formatCount(value: number | null | undefined, locale: string, compact = false): string {
+  if (typeof value !== "number" || !Number.isFinite(value)) return "";
+
+  return new Intl.NumberFormat(locale, compact ? { notation: "compact", maximumFractionDigits: 1 } : undefined).format(
+    value,
+  );
+}

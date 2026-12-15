@@ -42,16 +42,39 @@ export function franchiseSlug(id: number, name: string): string {
   return slug ? `${id}-${slug}` : String(id);
 }
 
-export function getInitialsFromName(name: string): string {
-  const words = name.trim().split(" ");
-  if (words.length === 0) return "";
+const NAME_SUFFIXES = new Set(["jr", "sr", "ii", "iii", "iv", "v"]);
 
-  if (words.length === 1) {
-    return words[0].charAt(0).toUpperCase();
+const segmenter = typeof Intl !== "undefined" && "Segmenter" in Intl ? new Intl.Segmenter() : null;
+
+function firstGrapheme(word: string): string {
+  const first = segmenter ? (segmenter.segment(word)[Symbol.iterator]().next().value?.segment ?? "") : [...word][0];
+
+  return (first ?? "").toLocaleUpperCase();
+}
+
+export function getInitialsFromName(name: string | null | undefined): string {
+  const words = (name ?? "").trim().split(/\s+/).filter(Boolean);
+  const meaningful = words.filter(
+    (word, index) => index === 0 || !NAME_SUFFIXES.has(word.replace(/\./g, "").toLowerCase()),
+  );
+
+  if (meaningful.length === 0) return "";
+  if (meaningful.length === 1) return firstGrapheme(meaningful[0]);
+
+  return firstGrapheme(meaningful[0]) + firstGrapheme(meaningful[meaningful.length - 1]);
+}
+
+export function safeExternalUrl(value: string | null | undefined): string | undefined {
+  if (!value) return undefined;
+
+  try {
+    const url = new URL(value, "https://placeholder.invalid");
+    return url.protocol === "http:" || url.protocol === "https:" ? value : undefined;
+  } catch {
+    return undefined;
   }
+}
 
-  const firstInitial = words[0].charAt(0).toUpperCase();
-  const lastInitial = words[words.length - 1].charAt(0).toUpperCase();
-
-  return firstInitial + lastInitial;
+export function cssUrl(value: string): string {
+  return `url("${value.replace(/["\\\n\r]/g, (char) => encodeURIComponent(char))}")`;
 }

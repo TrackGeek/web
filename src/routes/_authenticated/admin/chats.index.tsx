@@ -1,6 +1,5 @@
 import { Icon } from "@iconify/react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { formatDistanceToNow } from "date-fns";
 import { useQueryState } from "nuqs";
 import { useTranslation } from "react-i18next";
 import { ChatAvatar } from "@/components/pages/messages/chat-avatar";
@@ -9,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAdminConversations } from "@/hooks/admin";
+import { formatRelativeTime } from "@/lib/utils/date";
 import { seo } from "@/lib/utils/seo";
 import { useDebounce } from "@/lib/utils/useDebounce";
 import { useInfiniteScroll } from "@/lib/utils/useInfiniteScroll";
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/_authenticated/admin/chats/")({
 });
 
 function AdminChatsRoute() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const [search, setSearch] = useQueryState("q", { defaultValue: "" });
   const debouncedSearch = useDebounce(search.trim(), 300);
@@ -86,7 +86,7 @@ function AdminChatsRoute() {
 
                 {conversation.lastMessageAt && (
                   <time className="shrink-0 text-xs text-muted-foreground" dateTime={conversation.lastMessageAt}>
-                    {formatDistanceToNow(new Date(conversation.lastMessageAt), { addSuffix: true })}
+                    {formatRelativeTime(conversation.lastMessageAt, i18n.language)}
                   </time>
                 )}
               </Link>

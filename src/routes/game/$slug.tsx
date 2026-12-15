@@ -35,6 +35,7 @@ import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { track } from "@/dataxamas";
 import { useGameScreenshots, useHowLongToBeat } from "@/hooks/game";
 import { useToggleReviewReaction } from "@/hooks/review";
 import { type ApiTypes, api, apiEndpoints } from "@/lib/api.ts";
@@ -342,7 +343,8 @@ function GameDetailsRoute() {
         ? api.delete(apiEndpoints.listItem(listId), { data: body })
         : api.post(apiEndpoints.listItem(listId), body);
     },
-    onSuccess: () => {
+    onSuccess: (_data, { isMember }) => {
+      if (!isMember) track("list_item_add", { type: "game", id: game?.id });
       queryClient.invalidateQueries({ queryKey: ["gameListStatus", game?.id, userId] });
       queryClient.invalidateQueries({ queryKey: ["gameContainingLists", game?.id] });
     },
@@ -362,6 +364,8 @@ function GameDetailsRoute() {
       await api.post(apiEndpoints.listItem(newList.id), { type: "Game", listId: newList.id, userId, gameId: game?.id });
     },
     onSuccess: () => {
+      track("list_create", { type: "game" });
+      track("list_item_add", { type: "game", id: game?.id });
       queryClient.invalidateQueries({ queryKey: ["gameLists", userId] });
       queryClient.invalidateQueries({ queryKey: ["gameListStatus", game?.id, userId] });
       queryClient.invalidateQueries({ queryKey: ["gameContainingLists", game?.id] });
@@ -384,19 +388,23 @@ function GameDetailsRoute() {
   const currentStatus = progressQuery.data?.status;
 
   const setProgressMutation = useMutation({
-    mutationFn: (status: ProgressStatus) => {
+    mutationFn: async (status: ProgressStatus) => {
       const current = progressQuery.data;
 
       if (current && current.status === status) {
-        return api.delete(`${apiEndpoints.gameProgress}/${current.id}`);
+        await api.delete(`${apiEndpoints.gameProgress}/${current.id}`);
+        track("progress_delete", { type: "game", id: game?.id });
+        return;
       }
 
-      return api.post(apiEndpoints.gameProgress, {
+      const response = await api.post(apiEndpoints.gameProgress, {
         gameId: game?.id,
         status,
         ...(status === "Playing" && { startedAt: new Date() }),
         ...(status === "Completed" && { completedAt: new Date() }),
       });
+      track("progress_save", { type: "game", id: game?.id, status });
+      return response;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["gameProgress", game?.id, userId] });
@@ -429,6 +437,7 @@ function GameDetailsRoute() {
         : api.post(apiEndpoints.addFavorite, body);
     },
     onSuccess: () => {
+      track(isFavorited ? "favorite_remove" : "favorite_add", { target: "game", id: game?.id });
       queryClient.invalidateQueries({ queryKey: ["gameFavorite", game?.id, userId] });
       queryClient.invalidateQueries({ queryKey: ["favorites"] });
     },

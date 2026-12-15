@@ -7,6 +7,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { track } from "@/dataxamas";
 import { twoFactor } from "@/lib/auth/client";
 
 const TOTP_LENGTH = 6;
@@ -48,6 +49,8 @@ export function TwoFactorForm({ onBack, onSuccess }: TwoFactorFormProps) {
 
       return;
     }
+
+    track("sign_in", { method: "two_factor" });
 
     toast.success(t("auth:loginSuccessful"));
 

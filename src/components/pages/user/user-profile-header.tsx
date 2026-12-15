@@ -11,6 +11,7 @@ import { ReportDialog } from "@/components/shared/report-dialog";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { track } from "@/dataxamas";
 import { useStartChatConversation } from "@/hooks/chat";
 import { usePresence, usePresenceSubscription } from "@/hooks/presence";
 import { type ApiTypes, api, apiEndpoints } from "@/lib/api";
@@ -46,7 +47,8 @@ export function UserProfileHeader({ user, username, onUserRefresh, onActiveTabCh
 
   const followUserMutation = useMutation({
     mutationFn: async (followId: string) => api.post(apiEndpoints.followUser(followId)),
-    onSuccess: async () => {
+    onSuccess: async (_data, followId) => {
+      track("follow", { userId: followId });
       await Promise.all([onUserRefresh(), followStatusQuery.refetch()]);
 
       toast.success(t("user:followed"));
@@ -58,7 +60,8 @@ export function UserProfileHeader({ user, username, onUserRefresh, onActiveTabCh
 
   const unfollowUserMutation = useMutation({
     mutationFn: async (unfollowId: string) => api.post(apiEndpoints.unfollowUser(unfollowId)),
-    onSuccess: async () => {
+    onSuccess: async (_data, unfollowId) => {
+      track("unfollow", { userId: unfollowId });
       await Promise.all([onUserRefresh(), followStatusQuery.refetch()]);
 
       toast.success(t("user:unfollowed"));

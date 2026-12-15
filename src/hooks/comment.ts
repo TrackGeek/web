@@ -1,4 +1,5 @@
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { track } from "@/dataxamas";
 import { type ApiTypes, api, apiEndpoints } from "@/lib/api.ts";
 
 export interface CommentTarget {
@@ -53,7 +54,10 @@ export function useAddComment(target: CommentTarget) {
 
   return useMutation({
     mutationFn: (input: AddCommentInput) => api.post(apiEndpoints.addComment, { ...target, ...input }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: commentsQueryKey(target) }),
+    onSuccess: (_data, input) => {
+      track("comment_create", { target: target.type, reply: !!input.parentId });
+      return queryClient.invalidateQueries({ queryKey: commentsQueryKey(target) });
+    },
   });
 }
 

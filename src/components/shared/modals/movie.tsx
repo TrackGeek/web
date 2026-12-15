@@ -7,6 +7,7 @@ import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import z from "zod";
+import { track } from "@/dataxamas";
 import { type ApiTypes, api, apiEndpoints } from "@/lib/api.ts";
 import { useSession } from "@/lib/auth/client";
 import { blockNonIntegerKeys, toIntegerValue } from "@/lib/utils";
@@ -185,11 +186,14 @@ export function MovieModal({ movieId, unreleased = false, onClose }: MovieModalP
         status: STATUS_TO_ENUM[data.status],
         watchCount: data.watchCount,
       }),
-    onSuccess: invalidateProgress,
+    onSuccess: (_response, data) => {
+      track("progress_save", { type: "movie", id: movieId, status: STATUS_TO_ENUM[data.status] });
+      invalidateProgress();
+    },
   });
 
   const saveReviewMutation = useMutation({
-    mutationFn: (data: ReviewFormData) => {
+    mutationFn: async (data: ReviewFormData) => {
       const body = {
         movieId,
         overall: Number(data.overall),
@@ -204,9 +208,15 @@ export function MovieModal({ movieId, unreleased = false, onClose }: MovieModalP
 
       const existing = reviewQuery.data;
 
-      return existing
-        ? api.patch(`${apiEndpoints.movieReview}/${existing.id}`, body)
-        : api.post(apiEndpoints.movieReview, body);
+      if (existing) {
+        const response = await api.patch(`${apiEndpoints.movieReview}/${existing.id}`, body);
+        track("review_update", { type: "movie", id: movieId });
+        return response;
+      }
+
+      const response = await api.post(apiEndpoints.movieReview, body);
+      track("review_create", { type: "movie", id: movieId });
+      return response;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["movieReview", movieId, userId] });
@@ -222,6 +232,7 @@ export function MovieModal({ movieId, unreleased = false, onClose }: MovieModalP
       }
       if (progressQuery.data) {
         await api.delete(`${apiEndpoints.movieProgress}/${progressQuery.data.id}`);
+        track("progress_delete", { type: "movie", id: movieId });
       }
     },
     onSuccess: () => {
@@ -243,7 +254,8 @@ export function MovieModal({ movieId, unreleased = false, onClose }: MovieModalP
         ? api.delete(apiEndpoints.listItem(listId), { data: body })
         : api.post(apiEndpoints.listItem(listId), body);
     },
-    onSuccess: () => {
+    onSuccess: (_data, { isMember }) => {
+      if (!isMember) track("list_item_add", { type: "movie", id: movieId });
       queryClient.invalidateQueries({ queryKey: ["movieListStatus", movieId, userId] });
       queryClient.invalidateQueries({ queryKey: ["movieContainingLists", movieId] });
       queryClient.invalidateQueries({ queryKey: ["movie"] });
@@ -253,7 +265,10 @@ export function MovieModal({ movieId, unreleased = false, onClose }: MovieModalP
 
   const createListMutation = useMutation({
     mutationFn: (name: string) => api.post(apiEndpoints.list, { name, userId, type: "Movie" }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["movieLists", userId] }),
+    onSuccess: () => {
+      track("list_create", { type: "movie" });
+      return queryClient.invalidateQueries({ queryKey: ["movieLists", userId] });
+    },
     onError: () => toast.error(t("api:INTERNAL_SERVER_ERROR")),
   });
 

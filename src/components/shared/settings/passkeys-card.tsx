@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { track } from "@/dataxamas";
 import { passkey } from "@/lib/auth/client";
 
 export function PasskeysCard() {
@@ -44,6 +45,7 @@ export function PasskeysCard() {
       if (data?.error) throw data.error;
     },
     onSuccess: async () => {
+      track("passkey_add");
       setName("");
 
       await queryClient.invalidateQueries({ queryKey: ["passkeys"] });

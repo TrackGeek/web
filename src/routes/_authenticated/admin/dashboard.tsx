@@ -6,6 +6,7 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { AdminUserAvatar } from "@/components/pages/admin/admin-user-avatar";
+import { ConnectedUsersCard } from "@/components/pages/admin/connected-users-card";
 import { percentChange, useLoginMethodLabel } from "@/components/pages/admin/login-utils";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -71,6 +72,8 @@ function AdminDashboardRoute() {
           ))}
         </ToggleGroup>
       </div>
+
+      <ConnectedUsersCard />
 
       {isLoading || !stats ? (
         <DashboardSkeleton />

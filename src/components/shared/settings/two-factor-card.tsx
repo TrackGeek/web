@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { track } from "@/dataxamas";
 import { listAccounts, twoFactor, useSession } from "@/lib/auth/client";
 
 const TOTP_LENGTH = 6;
@@ -129,6 +130,7 @@ export function TwoFactorCard() {
       if (data.error) throw data.error;
     },
     onSuccess: async () => {
+      track("two_factor_enable");
       await session.refetch();
 
       reset();

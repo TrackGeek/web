@@ -1,5 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ContentType } from "@/components/layouts/filters.tsx";
+import { track } from "@/dataxamas";
 import { type ApiTypes, api, apiEndpoints } from "@/lib/api.ts";
 
 const ITEMS_PER_PAGE = 18;
@@ -81,7 +82,8 @@ export function useToggleFavorite(mediaType: FavoriteTarget, id: string) {
         ? api.delete(apiEndpoints.removeFavorite, { data: body })
         : api.post(apiEndpoints.addFavorite, body);
     },
-    onSuccess: () => {
+    onSuccess: (_data, isFavorited) => {
+      track(isFavorited ? "favorite_remove" : "favorite_add", { target: mediaType, id });
       queryClient.invalidateQueries({ queryKey: ["favorites"] });
       queryClient.invalidateQueries({ queryKey: ["favoriteStatus"] });
     },
@@ -94,7 +96,8 @@ export function useRemoveFavorite() {
   return useMutation({
     mutationFn: ({ contentType, mediaId }: { contentType: FavoriteTarget; mediaId: string }) =>
       api.delete(apiEndpoints.removeFavorite, { data: buildFavoriteRequest(contentType, mediaId) }),
-    onSuccess: () => {
+    onSuccess: (_data, { contentType, mediaId }) => {
+      track("favorite_remove", { target: contentType, id: mediaId });
       queryClient.invalidateQueries({ queryKey: ["favorites"] });
       queryClient.invalidateQueries({ queryKey: ["favoriteStatus"] });
     },

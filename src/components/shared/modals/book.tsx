@@ -8,6 +8,7 @@ import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import z from "zod";
+import { track } from "@/dataxamas";
 import { type ApiTypes, api, apiEndpoints } from "@/lib/api.ts";
 import { useSession } from "@/lib/auth/client";
 import { registerInteger } from "@/lib/utils";
@@ -262,7 +263,8 @@ export function BookModal({ bookId, totalPages, releaseDate, unreleased = false,
         completedAt: status === "Completed" ? (data.finishDate ?? new Date()) : data.finishDate,
       });
     },
-    onSuccess: () => {
+    onSuccess: (_response, data) => {
+      track("progress_save", { type: "book", id: bookId, status: STATUS_TO_ENUM[data.status] });
       queryClient.invalidateQueries({ queryKey: ["bookProgress", bookId, userId] });
       queryClient.invalidateQueries({ queryKey: ["book"] });
       queryClient.invalidateQueries({ queryKey: ["user-progress", "book", userId] });
@@ -271,7 +273,7 @@ export function BookModal({ bookId, totalPages, releaseDate, unreleased = false,
   });
 
   const saveReviewMutation = useMutation({
-    mutationFn: (data: ReviewFormData) => {
+    mutationFn: async (data: ReviewFormData) => {
       const body = {
         bookId,
         overall: Number(data.overall),
@@ -285,9 +287,15 @@ export function BookModal({ bookId, totalPages, releaseDate, unreleased = false,
 
       const existing = reviewQuery.data;
 
-      return existing
-        ? api.patch(`${apiEndpoints.bookReview}/${existing.id}`, body)
-        : api.post(apiEndpoints.bookReview, body);
+      if (existing) {
+        const response = await api.patch(`${apiEndpoints.bookReview}/${existing.id}`, body);
+        track("review_update", { type: "book", id: bookId });
+        return response;
+      }
+
+      const response = await api.post(apiEndpoints.bookReview, body);
+      track("review_create", { type: "book", id: bookId });
+      return response;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["bookReview", bookId, userId] });
@@ -303,6 +311,7 @@ export function BookModal({ bookId, totalPages, releaseDate, unreleased = false,
       }
       if (progressQuery.data) {
         await api.delete(`${apiEndpoints.bookProgress}/${progressQuery.data.id}`);
+        track("progress_delete", { type: "book", id: bookId });
       }
     },
     onSuccess: () => {
@@ -324,7 +333,8 @@ export function BookModal({ bookId, totalPages, releaseDate, unreleased = false,
         ? api.delete(apiEndpoints.listItem(listId), { data: body })
         : api.post(apiEndpoints.listItem(listId), body);
     },
-    onSuccess: () => {
+    onSuccess: (_data, { isMember }) => {
+      if (!isMember) track("list_item_add", { type: "book", id: bookId });
       queryClient.invalidateQueries({ queryKey: ["bookListStatus", bookId, userId] });
       queryClient.invalidateQueries({ queryKey: ["bookContainingLists", bookId] });
     },
@@ -333,7 +343,10 @@ export function BookModal({ bookId, totalPages, releaseDate, unreleased = false,
 
   const createListMutation = useMutation({
     mutationFn: (name: string) => api.post(apiEndpoints.list, { name, userId, type: "Book" }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["bookLists", userId] }),
+    onSuccess: () => {
+      track("list_create", { type: "book" });
+      return queryClient.invalidateQueries({ queryKey: ["bookLists", userId] });
+    },
     onError: () => toast.error(t("api:INTERNAL_SERVER_ERROR")),
   });
 

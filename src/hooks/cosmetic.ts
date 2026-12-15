@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { track } from "@/dataxamas";
 import { walletQueryKey } from "@/hooks/coin";
 import { type ApiTypes, api, apiEndpoints } from "@/lib/api.ts";
 
@@ -22,7 +23,8 @@ export function usePurchaseCosmetic() {
       api
         .post<ApiTypes.PurchaseCosmeticResponse>(apiEndpoints.purchaseCosmetic, { type, key })
         .then(({ data }) => data),
-    onSuccess: async () => {
+    onSuccess: async (_data, { type, key }) => {
+      track("cosmetic_purchase", { kind: type, key });
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: cosmeticsQueryKey() }),
         queryClient.invalidateQueries({ queryKey: walletQueryKey() }),

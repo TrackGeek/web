@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { track } from "@/dataxamas";
 import {
   followingActivitiesQueryKey,
   globalActivitiesQueryKey,
@@ -6,6 +7,7 @@ import {
   userActivitiesQueryKey,
 } from "@/hooks/activity";
 import { type ApiTypes, api, apiEndpoints } from "@/lib/api.ts";
+import { toContentTypeSlug } from "@/lib/content-types";
 
 function useInvalidateFeeds(userId?: string) {
   const queryClient = useQueryClient();
@@ -27,7 +29,13 @@ export function useCreatePost(userId?: string) {
   return useMutation({
     mutationFn: (input: ApiTypes.CreatePostRequest) =>
       api.post<ApiTypes.PostResponse>(apiEndpoints.createPost, input).then(({ data }) => data.post),
-    onSuccess: invalidateFeeds,
+    onSuccess: (_post, input) => {
+      track("post_create", {
+        spoiler: !!input.isSpoiler,
+        type: input.mediaType ? (toContentTypeSlug(input.mediaType) ?? undefined) : undefined,
+      });
+      return invalidateFeeds();
+    },
   });
 }
 

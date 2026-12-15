@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { track } from "@/dataxamas";
 import { deleteUser, useSession } from "@/lib/auth/client";
 
 export function DeleteAccountCard() {
@@ -35,6 +36,7 @@ export function DeleteAccountCard() {
       if (data.error) throw data.error;
     },
     onSuccess: () => {
+      track("account_delete");
       setOpen(false);
       setConfirmation("");
 

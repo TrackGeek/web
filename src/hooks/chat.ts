@@ -7,6 +7,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
+import { track } from "@/dataxamas";
 import { type ApiTypes, api, apiEndpoints } from "@/lib/api.ts";
 import { useSession } from "@/lib/auth/client";
 import { connectChatSocket } from "@/lib/socket";
@@ -176,7 +177,8 @@ export function useSendChatMessage(conversationId: string) {
       api
         .post<ApiTypes.SendChatMessageResponse>(apiEndpoints.sendChatMessage(conversationId), input)
         .then(({ data }) => data.message),
-    onSuccess: (message) => {
+    onSuccess: (message, input) => {
+      track("chat_message_send", { type: input.type === "Sticker" ? "sticker" : "text" });
       addMessageToCache(queryClient, message);
       queryClient.invalidateQueries({ queryKey: chatConversationsQueryKey() });
     },
@@ -196,6 +198,7 @@ export function useSendChatImage(conversationId: string) {
         .then(({ data }) => data.message);
     },
     onSuccess: (message) => {
+      track("chat_message_send", { type: "image" });
       addMessageToCache(queryClient, message);
       queryClient.invalidateQueries({ queryKey: chatConversationsQueryKey() });
     },

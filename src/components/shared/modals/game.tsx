@@ -9,6 +9,7 @@ import { Controller, useForm } from "react-hook-form";
 import { Trans, useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import z from "zod";
+import { track } from "@/dataxamas";
 import {
   useCreateGameScreenshot,
   useDeleteGameScreenshot,
@@ -346,7 +347,10 @@ export function GameModal({ gameId, platforms, releaseDate, unreleased = false, 
         completedAt: status === "Completed" ? (data.finishDate ?? new Date()) : (data.finishDate ?? undefined),
       });
     },
-    onSuccess: invalidateProgress,
+    onSuccess: (_response, data) => {
+      track("progress_save", { type: "game", id: gameId, status: STATUS_TO_ENUM[data.status] });
+      invalidateProgress();
+    },
   });
 
   const saveReviewMutation = useMutation({
@@ -367,10 +371,12 @@ export function GameModal({ gameId, platforms, releaseDate, unreleased = false, 
 
       if (existing) {
         await api.patch(`${apiEndpoints.gameReview}/${existing.id}`, body);
+        track("review_update", { type: "game", id: gameId });
         return existing.id;
       }
 
       const { data: response } = await api.post(apiEndpoints.gameReview, body);
+      track("review_create", { type: "game", id: gameId });
       return response.gameReview?.id;
     },
     onSuccess: () => {
@@ -383,6 +389,7 @@ export function GameModal({ gameId, platforms, releaseDate, unreleased = false, 
   const deleteProgressMutation = useMutation({
     mutationFn: () => api.delete(apiEndpoints.resetGameTracking(gameId as string)),
     onSuccess: () => {
+      track("progress_delete", { type: "game", id: gameId });
       queryClient.invalidateQueries({ queryKey: ["gameProgress", gameId, userId] });
       queryClient.invalidateQueries({ queryKey: ["gameReview", gameId, userId] });
       queryClient.invalidateQueries({ queryKey: ["gameReviews", gameId] });
@@ -402,7 +409,8 @@ export function GameModal({ gameId, platforms, releaseDate, unreleased = false, 
         ? api.delete(apiEndpoints.listItem(listId), { data: body })
         : api.post(apiEndpoints.listItem(listId), body);
     },
-    onSuccess: () => {
+    onSuccess: (_data, { isMember }) => {
+      if (!isMember) track("list_item_add", { type: "game", id: gameId });
       queryClient.invalidateQueries({ queryKey: ["gameListStatus", gameId, userId] });
       queryClient.invalidateQueries({ queryKey: ["gameContainingLists", gameId] });
     },
@@ -411,7 +419,10 @@ export function GameModal({ gameId, platforms, releaseDate, unreleased = false, 
 
   const createListMutation = useMutation({
     mutationFn: (name: string) => api.post(apiEndpoints.list, { name, userId, type: "Game" }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["gameLists", userId] }),
+    onSuccess: () => {
+      track("list_create", { type: "game" });
+      return queryClient.invalidateQueries({ queryKey: ["gameLists", userId] });
+    },
     onError: () => toast.error(t("api:INTERNAL_SERVER_ERROR")),
   });
 

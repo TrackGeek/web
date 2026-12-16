@@ -5,6 +5,8 @@
   "deleteReviewTitle": "Excluir avaliação?",
   "deleteReviewConfirm": "Tem certeza de que deseja excluir esta avaliação?",
   "medals": "Medalhas",
+  "medal_one": "Medal",
+  "medal_other": "Medals",
   "noMedals": "Sem medalhas ainda.",
   "bio": "Sobre mim",
   "overview": "Visão Geral",

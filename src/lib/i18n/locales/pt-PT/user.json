@@ -5,6 +5,8 @@
   "deleteReviewTitle": "Apagar análise?",
   "deleteReviewConfirm": "Tem certeza que deseja excluir esta análise?",
   "medals": "Medalhas",
+  "medal_one": "Medal",
+  "medal_other": "Medals",
   "noMedals": "Nenhuma medalha ainda.",
   "bio": "Sobre mim",
   "overview": "Visão geral",

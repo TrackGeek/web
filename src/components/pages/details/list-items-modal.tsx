@@ -259,7 +259,7 @@ export function ListItemsModal({ group, open, onOpenChange, editable = false }: 
 
           {hasVariants ? (
             <Tabs value={activeList.id} onValueChange={selectList} className="min-h-0 flex-1 gap-0">
-              <TabsList className="mx-6 mt-4 max-w-[calc(100%-3rem)] overflow-x-auto">
+              <TabsList className="mx-6 mt-4 max-w-[calc(100%-3rem)] shrink-0 justify-start overflow-x-auto overflow-y-hidden">
                 {group.lists.map((list) => (
                   <TabsTrigger key={list.id} value={list.id}>
                     {t(`common:types.${LIST_TYPE_LABEL_KEY[list.type]}`, { count: 2 })}

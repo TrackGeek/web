@@ -92,7 +92,10 @@ export function ImportProgressCard({
           aria-valuemin={0}
           aria-valuemax={100}
         >
-          <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${percentage}%` }} />
+          <div
+            className="h-full w-full origin-left rounded-full bg-primary transition-transform duration-300 ease-out-strong"
+            style={{ transform: `scaleX(${percentage / 100})` }}
+          />
         </div>
 
         <div className="flex max-h-96 flex-col gap-1.5 overflow-y-auto pr-1">

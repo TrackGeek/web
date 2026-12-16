@@ -5,6 +5,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import type { ApiTypes } from "@/lib/api";
 import { useSession } from "@/lib/auth/client";
 import { QUICK_REACTIONS } from "@/lib/reactions";
+import { formatCount } from "@/lib/utils/date";
 
 interface ActivityReactionsProps {
   activityId?: string;
@@ -70,7 +71,7 @@ export function ActivityReactions({
         disabled={isReacting || !currentUserId || !onReact}
         aria-pressed={active}
         aria-label={t(active ? "feed:removeReaction" : "feed:reactWith", { emoji, count })}
-        className={`inline-flex items-center justify-center gap-1 rounded-full border px-2 py-1 text-sm cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring enabled:active:bg-muted disabled:opacity-50 disabled:cursor-not-allowed ${compact ? "min-h-11 min-w-11" : ""} ${
+        className={`inline-flex items-center justify-center gap-1 rounded-full border px-2 py-1 text-sm cursor-pointer transition-[transform,background-color,border-color] duration-150 ease-out-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring enabled:active:scale-[0.95] motion-reduce:enabled:active:scale-100 enabled:active:bg-muted disabled:opacity-50 disabled:cursor-not-allowed ${compact ? "min-h-11 min-w-11" : ""} ${
           active
             ? "border-primary bg-primary/10 text-primary"
             : "border-border/50 hover:border-primary/50 hover:bg-muted"
@@ -79,7 +80,9 @@ export function ActivityReactions({
         <span aria-hidden="true" className="text-base leading-none">
           {emoji}
         </span>
-        {count > 0 && <span className="text-xs tabular-nums text-muted-foreground">{count}</span>}
+        {count > 0 && (
+          <span className="text-xs tabular-nums text-muted-foreground">{formatCount(count, i18n.language, true)}</span>
+        )}
         {compact && active && <Icon icon="lucide:check" aria-hidden="true" className="size-3 text-primary" />}
       </button>
     );

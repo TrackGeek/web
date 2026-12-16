@@ -1,6 +1,6 @@
 import { Icon } from "@iconify/react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { format, formatDistanceToNow, parseISO } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -23,6 +23,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useAdminUserStats } from "@/hooks/admin";
 import type { ApiTypes } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { formatRelativeTime } from "@/lib/utils/date";
 import { seo } from "@/lib/utils/seo";
 
 const RANGES = ["7d", "30d", "90d"] as const;
@@ -314,7 +315,7 @@ function LoginsByHourChart({ data }: { data: ApiTypes.AdminUserStats["byHour"] }
 }
 
 function TopUsersCard({ users }: { users: ApiTypes.AdminTopUser[] }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const max = users[0]?.logins ?? 0;
 
@@ -363,7 +364,7 @@ function TopUsersCard({ users }: { users: ApiTypes.AdminTopUser[] }) {
                       </div>
                       {user.lastLoginAt && (
                         <span className="shrink-0 text-xs text-muted-foreground">
-                          {formatDistanceToNow(new Date(user.lastLoginAt), { addSuffix: true })}
+                          {formatRelativeTime(user.lastLoginAt, i18n.language)}
                         </span>
                       )}
                     </div>

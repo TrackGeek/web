@@ -1,10 +1,10 @@
 import { Icon } from "@iconify/react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Image } from "@unpic/react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { AvatarPicture } from "@/components/shared/avatar-picture";
 import { PresenceDot } from "@/components/shared/presence/presence-dot";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
@@ -44,18 +44,14 @@ export function UserDropdown() {
       <DropdownMenuTrigger asChild>
         <div data-tour="user-menu" className="relative cursor-pointer">
           <Avatar className="border border-border size-9">
-            {session.data?.user?.profile?.avatarUrl ? (
-              <Image
-                className="aspect-square size-full"
-                src={session.data.user.profile.avatarUrl}
-                width={36}
-                height={36}
-                background={AVATAR_BLUR}
-                alt={session.data.user.name ?? ""}
-              />
-            ) : (
-              <AvatarFallback>{getInitialsFromName(session.data?.user?.name ?? "")}</AvatarFallback>
-            )}
+            <AvatarPicture
+              src={session.data?.user?.profile?.avatarUrl}
+              width={36}
+              height={36}
+              background={AVATAR_BLUR}
+              alt={session.data?.user?.name ?? ""}
+              fallback={getInitialsFromName(session.data?.user?.name ?? "")}
+            />
           </Avatar>
 
           <PresenceDot

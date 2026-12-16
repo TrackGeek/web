@@ -4,9 +4,10 @@ import { Image } from "@unpic/react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { AvatarPicture } from "@/components/shared/avatar-picture";
 import { Markdown } from "@/components/shared/comments/markdown";
 import { TranslatableMarkdown } from "@/components/shared/translatable-markdown";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -21,6 +22,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useDeletePost, useUpdatePost } from "@/hooks/post";
 import type { ApiTypes } from "@/lib/api";
 import { useSession } from "@/lib/auth/client";
+import { cn, getInitialsFromName } from "@/lib/utils";
 import { POST_MAX_LENGTH } from "./composer";
 import type { FeedPostData, FeedProfile } from "./normalize";
 import { ActivityReactions } from "./reactions";
@@ -48,7 +50,7 @@ export function PostItem({ profile, item, onReact, isReacting = false }: PostIte
 
   const isAuthor = session.data?.user?.id === item.authorId;
   const isLong = item.content.length > COLLAPSE_LENGTH;
-  const visibleContent = isLong && !isExpanded ? `${item.content.slice(0, COLLAPSE_LENGTH)}…` : item.content;
+  const isCollapsed = isLong && !isExpanded;
 
   function handleDelete() {
     deletePost.mutate(item.postId, {
@@ -86,17 +88,14 @@ export function PostItem({ profile, item, onReact, isReacting = false }: PostIte
             className="flex min-w-0 items-center gap-2"
           >
             <Avatar size="sm">
-              {profile.avatarURL ? (
-                <Image
-                  src={profile.avatarURL}
-                  width={32}
-                  height={32}
-                  className="size-8 shrink-0 rounded-full object-cover"
-                  alt={profile.name}
-                />
-              ) : (
-                <AvatarFallback>{profile.name.charAt(0)}</AvatarFallback>
-              )}
+              <AvatarPicture
+                src={profile.avatarURL}
+                width={32}
+                height={32}
+                className="size-8 shrink-0 rounded-full"
+                alt={profile.name}
+                fallback={getInitialsFromName(profile.name)}
+              />
             </Avatar>
 
             <div className="flex min-w-0 flex-col">
@@ -155,23 +154,28 @@ export function PostItem({ profile, item, onReact, isReacting = false }: PostIte
             </div>
           </div>
         ) : item.isSpoiler && !isRevealed ? (
-          <button
-            type="button"
-            onClick={() => setIsRevealed(true)}
-            aria-label={t("comments:spoilerReveal")}
-            className="relative w-full overflow-hidden rounded-md border border-dashed border-border bg-muted/40 py-6 text-left"
-          >
-            <div className="pointer-events-none max-h-40 select-none overflow-hidden px-3 blur-sm">
-              <Markdown>{visibleContent}</Markdown>
+          <div className="relative w-full overflow-hidden rounded-md border border-dashed border-border bg-muted/40 py-6 text-left">
+            <div aria-hidden="true" className="pointer-events-none max-h-40 select-none overflow-hidden px-3 blur-sm">
+              <Markdown>{item.content}</Markdown>
             </div>
-            <span className="absolute inset-0 flex items-center justify-center gap-1.5 text-xs font-medium text-muted-foreground">
+            <button
+              type="button"
+              onClick={() => setIsRevealed(true)}
+              className="absolute inset-0 flex cursor-pointer items-center justify-center gap-1.5 text-xs font-medium text-muted-foreground"
+            >
               <Icon icon="lucide:eye-off" className="size-3.5" />
               {t("comments:spoilerReveal")}
-            </span>
-          </button>
+            </button>
+          </div>
         ) : (
           <div className="flex flex-col gap-1">
-            <TranslatableMarkdown>{visibleContent}</TranslatableMarkdown>
+            <div
+              className={cn(
+                isCollapsed && "max-h-64 overflow-hidden mask-[linear-gradient(to_bottom,black_70%,transparent)]",
+              )}
+            >
+              <TranslatableMarkdown>{item.content}</TranslatableMarkdown>
+            </div>
 
             {isLong && (
               <button

@@ -25,13 +25,20 @@ export function MessageBubble({ message, isOwn, isRead = false, onDelete }: Mess
   const { t } = useTranslation();
 
   const [reporting, setReporting] = useState(false);
+  const [isFresh] = useState(() => Date.now() - new Date(message.createdAt).getTime() < 5000);
 
   const isDeleted = Boolean(message.deletedAt);
   const isSticker = message.type === "Sticker" && !isDeleted;
   const isImage = message.type === "Image" && !isDeleted;
 
   return (
-    <div className={cn("group flex items-center gap-1", isOwn ? "flex-row-reverse" : "flex-row")}>
+    <div
+      className={cn(
+        "group flex items-center gap-1",
+        isFresh && "tg-message-in",
+        isOwn ? "flex-row-reverse" : "flex-row",
+      )}
+    >
       <div
         className={cn(
           "flex max-w-[80%] flex-col gap-1 rounded-2xl px-3 py-2",
@@ -63,7 +70,7 @@ export function MessageBubble({ message, isOwn, isRead = false, onDelete }: Mess
                 size="icon"
                 type="button"
                 aria-label={t("chat:messageOptions")}
-                className="size-6 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 transition-opacity text-muted-foreground"
+                className="size-6 opacity-0 pointer-coarse:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 transition-opacity text-muted-foreground"
               >
                 <Icon icon="lucide:ellipsis" className="size-4" />
               </Button>

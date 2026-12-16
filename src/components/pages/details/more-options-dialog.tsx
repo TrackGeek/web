@@ -157,7 +157,10 @@ export function MoreOptionsDialog({
               onClick={onToggleFavorite}
               className="text-white hover:bg-white/10 hover:text-white"
             >
-              <Icon icon="lucide:heart" className={cn("size-6", isFavorited && "text-red-500")} />
+              <Icon
+                icon={isFavorited ? "bi:heart-fill" : "bi:heart"}
+                className={cn("size-6", isFavorited && "text-red-500")}
+              />
             </Button>
           </div>
         </DialogHeader>

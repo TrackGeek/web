@@ -3,14 +3,16 @@ import { Link } from "@tanstack/react-router";
 import { Image } from "@unpic/react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AvatarPicture } from "@/components/shared/avatar-picture";
 import { StarRating } from "@/components/shared/star-rating";
 import { TranslatableMarkdown } from "@/components/shared/translatable-markdown";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
 import type { ApiTypes } from "@/lib/api";
 import { useSession } from "@/lib/auth/client";
 import { QUICK_REACTIONS } from "@/lib/reactions";
-import { cn } from "@/lib/utils";
+import { cn, cssUrl, getInitialsFromName } from "@/lib/utils";
+import { formatCount } from "@/lib/utils/date";
 
 interface ReviewItemProps {
   user?: ApiTypes.User;
@@ -119,7 +121,7 @@ export function ReviewItem({
               <div
                 className="h-full rounded-l-xl p-0 flex flex-row items-center bg-cover bg-center relative"
                 style={{
-                  backgroundImage: `linear-gradient(to right, rgba(0,0,0,0.8), rgba(0,0,0,0.4)), url("${coverURL}")`,
+                  backgroundImage: `linear-gradient(to right, rgba(0,0,0,0.8), rgba(0,0,0,0.4)), ${cssUrl(coverURL)}`,
                 }}
               >
                 <div className="absolute rounded-l-xl inset-0 backdrop-blur-sm bg-black/20" />
@@ -148,30 +150,30 @@ export function ReviewItem({
                   <Link
                     to="/user/$username"
                     params={{ username: user?.username }}
-                    className="inline-flex items-center gap-2 min-w-0 w-auto shrink-0"
+                    className="inline-flex items-center gap-2 min-w-0 max-w-full"
                   >
                     <Avatar size="sm">
-                      {user.profile?.avatarUrl ? (
-                        <Image
-                          className="aspect-square size-full"
-                          src={user.profile.avatarUrl}
-                          width={24}
-                          height={24}
-                          alt={user.name}
-                        />
-                      ) : (
-                        <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
-                      )}
+                      <AvatarPicture
+                        src={user.profile?.avatarUrl}
+                        width={24}
+                        height={24}
+                        alt={user.name}
+                        fallback={getInitialsFromName(user.name)}
+                      />
                     </Avatar>
-                    <p className="text-sm font-bold text-muted-foreground">{user.name}</p>
+                    <p className="min-w-0 truncate text-sm font-bold text-muted-foreground" title={user.name}>
+                      {user.name}
+                    </p>
                   </Link>
                 ) : (
-                  <Link to={`/${routeName}/${entityId}` as never} className="min-w-0 w-auto shrink-0">
-                    <p className="font-bold truncate text-sm sm:text-base max-w-48">{reviewName}</p>
+                  <Link to={`/${routeName}/${entityId}` as never} className="min-w-0 max-w-full">
+                    <p className="font-bold truncate text-sm sm:text-base" title={reviewName}>
+                      {reviewName}
+                    </p>
                   </Link>
                 )}
 
-                <div className="sm:ml-auto sm:flex hidden items-center gap-1">
+                <div className="sm:ml-auto sm:flex hidden shrink-0 items-center gap-1">
                   <StarRating value={criteries?.all || 0} />
                 </div>
               </div>
@@ -261,7 +263,11 @@ export function ReviewItem({
                         }`}
                       >
                         <span className="leading-none">{emoji}</span>
-                        {count > 0 && <span className="text-xs text-muted-foreground">{count}</span>}
+                        {count > 0 && (
+                          <span className="text-xs tabular-nums text-muted-foreground">
+                            {formatCount(count, i18n.language, true)}
+                          </span>
+                        )}
                       </button>
                     );
                   })}
@@ -269,7 +275,9 @@ export function ReviewItem({
               ) : (
                 <div className="flex gap-1.5 items-center cursor-pointer hover:text-red-500 transition-colors">
                   <Icon icon={"lucide:heart"} className="size-4" />
-                  <p className="text-muted-foreground min-w-6 text-center text-sm">{likes}</p>
+                  <p className="text-muted-foreground min-w-6 text-center text-sm tabular-nums">
+                    {formatCount(likes, i18n.language, true)}
+                  </p>
                 </div>
               )}
 

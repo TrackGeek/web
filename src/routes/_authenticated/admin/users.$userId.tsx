@@ -1,6 +1,6 @@
 import { Icon } from "@iconify/react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { format, formatDistanceToNow } from "date-fns";
+import { format } from "date-fns";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -25,6 +25,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useAdminUser, useRevokeAdminUserSessions, useUpdateAdminUserRole } from "@/hooks/admin";
 import type { ApiTypes } from "@/lib/api";
 import { apiErrorMessage } from "@/lib/utils/api-error";
+import { formatRelativeTime } from "@/lib/utils/date";
 import { seo } from "@/lib/utils/seo";
 
 const ROLES = ["User", "Moderator", "Administrator"] as const;
@@ -83,7 +84,7 @@ function AdminUserRoute() {
 }
 
 function UserHeader({ user, isSelf }: { user: ApiTypes.AdminUserDetails; isSelf: boolean }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const updateRole = useUpdateAdminUserRole();
 
   function handleRoleChange(role: ApiTypes.UserRole) {
@@ -149,7 +150,7 @@ function UserHeader({ user, isSelf }: { user: ApiTypes.AdminUserDetails; isSelf:
             <dt className="text-muted-foreground">{t("admin:recentLogins")}</dt>
             <dd className="font-medium tabular-nums">{user.recentLogins}</dd>
             <dt className="text-muted-foreground">{t("admin:lastActive")}</dt>
-            <dd className="font-medium">{formatDistanceToNow(new Date(user.lastActiveAt), { addSuffix: true })}</dd>
+            <dd className="font-medium">{formatRelativeTime(user.lastActiveAt, i18n.language)}</dd>
             <dt className="text-muted-foreground">{t("common:joinedAt")}</dt>
             <dd className="font-medium">{format(new Date(user.createdAt), "dd/MM/yyyy")}</dd>
           </dl>
@@ -205,7 +206,7 @@ function LinkedAccountsCard({ accounts }: { accounts: ApiTypes.AdminUserDetails[
 }
 
 function SessionsCard({ user }: { user: ApiTypes.AdminUserDetails }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const revokeSessions = useRevokeAdminUserSessions();
 
@@ -248,7 +249,7 @@ function SessionsCard({ user }: { user: ApiTypes.AdminUserDetails }) {
                   <span className="text-xs text-muted-foreground">{session.ipAddress ?? "—"}</span>
                 </div>
                 <div className="flex shrink-0 flex-col items-end text-xs text-muted-foreground">
-                  <span>{formatDistanceToNow(new Date(session.createdAt), { addSuffix: true })}</span>
+                  <span>{formatRelativeTime(session.createdAt, i18n.language)}</span>
                   <span>
                     {t("admin:userDetails.expiresOn", { date: format(new Date(session.expiresAt), "dd/MM/yyyy") })}
                   </span>

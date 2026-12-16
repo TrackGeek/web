@@ -1,8 +1,12 @@
-import { Image } from "@unpic/react";
+import { Icon } from "@iconify/react";
 import { useState } from "react";
-import { Avatar, AvatarFallback, AvatarGroup, AvatarGroupCount } from "@/components/ui/avatar";
+import { useTranslation } from "react-i18next";
+import { AvatarPicture } from "@/components/shared/avatar-picture";
+import { Avatar } from "@/components/ui/avatar";
 import type { ApiTypes } from "@/lib/api.ts";
+import { getInitialsFromName } from "@/lib/utils";
 import { listItemToLink } from "@/lib/utils/list-item";
+import { ListCoverGroup } from "./list-cover-group";
 import { ListItemsModal } from "./list-items-modal";
 
 const PREVIEW_COUNT = 3;
@@ -22,6 +26,7 @@ interface ListGroupItemProps {
 }
 
 export function ListGroupItem({ group, editable = false }: ListGroupItemProps) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
   const [first] = group.lists;
@@ -30,58 +35,45 @@ export function ListGroupItem({ group, editable = false }: ListGroupItemProps) {
 
   const title = group.lists.length > 1 ? group.name : first.name;
   const total = group.lists.reduce((sum, list) => sum + list._count.listItems, 0);
-  const previews = group.lists
+  const covers = group.lists
     .flatMap((list) => list.listItems)
     .slice(0, PREVIEW_COUNT)
-    .map((item) => ({ item, link: listItemToLink(item) }));
-  const remaining = total - previews.length;
+    .map((item) => {
+      const link = listItemToLink(item);
+      return { id: item.id, image: link?.image ?? null, title: link?.title ?? "" };
+    });
+  const remaining = total - covers.length;
 
   return (
     <>
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="bg-linear-to-br from-muted/50 to-muted p-4 rounded-xl border border-border text-left w-full cursor-pointer transition-colors hover:border-primary/50"
+        className="group/list flex w-full cursor-pointer flex-col gap-4 rounded-xl border bg-card p-3 text-left text-card-foreground shadow-sm transition-colors hover:border-primary/50"
       >
-        <div className="flex items-center justify-between mb-2">
-          <AvatarGroup className="items-center -space-x-3 overflow-x-hidden">
-            {previews.map(({ item, link }) => (
-              <Avatar key={item.id} className="aspect-3/4 h-max w-24 rounded-md">
-                {link?.image ? (
-                  <Image
-                    src={link.image}
-                    width={96}
-                    height={54}
-                    alt={link?.title ?? ""}
-                    className="object-cover aspect-3/4 h-full"
-                  />
-                ) : (
-                  <AvatarFallback className="rounded-md text-xs">{link?.title}</AvatarFallback>
-                )}
-              </Avatar>
-            ))}
+        <ListCoverGroup covers={covers} remaining={remaining} />
 
-            {remaining > 0 && (
-              <AvatarGroupCount className="w-24 size-none h-max aspect-3/4 rounded-md">+{remaining}</AvatarGroupCount>
-            )}
-          </AvatarGroup>
-        </div>
-        <p className="text-card-foreground font-bold line-clamp-1">{title}</p>
-        <div className="flex items-center gap-2 mt-2">
-          <Avatar size="sm">
-            {first.user.profile?.avatarUrl ? (
-              <Image
-                className="aspect-square size-full"
-                src={first.user.profile.avatarUrl}
+        <div className="flex flex-col gap-3 px-1 pb-1">
+          <div className="flex flex-col gap-1">
+            <p className="line-clamp-1 font-bold transition-colors group-hover/list:text-primary">{title}</p>
+            <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+              <Icon icon="lucide:layers" className="size-3.5" />
+              {t("common:titleCount", { count: total })}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 border-t border-border/50 pt-3">
+            <Avatar size="sm">
+              <AvatarPicture
+                src={first.user.profile?.avatarUrl}
                 width={24}
                 height={24}
                 alt={first.user.name}
+                fallback={getInitialsFromName(first.user.name)}
               />
-            ) : (
-              <AvatarFallback>{first.user.name.charAt(0)}</AvatarFallback>
-            )}
-          </Avatar>
-          <p className="text-sm font-bold text-muted-foreground">{first.user.name}</p>
+            </Avatar>
+            <p className="line-clamp-1 text-sm font-medium text-muted-foreground">{first.user.name}</p>
+          </div>
         </div>
       </button>
 

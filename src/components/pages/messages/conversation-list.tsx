@@ -1,7 +1,7 @@
 import { Icon } from "@iconify/react";
 import { Link } from "@tanstack/react-router";
-import { formatDistanceToNow } from "date-fns";
 import { useTranslation } from "react-i18next";
+import { ListError } from "@/components/shared/list-error";
 import { Badge } from "@/components/ui/badge";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -9,6 +9,7 @@ import { useChatConversations, useIsTyping } from "@/hooks/chat";
 import { usePresenceSubscription } from "@/hooks/presence";
 import type { ApiTypes } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { formatRelativeTime } from "@/lib/utils/date";
 import { useInfiniteScroll } from "@/lib/utils/useInfiniteScroll";
 import { ChatAvatar } from "./chat-avatar";
 import { MessageContent } from "./message-content";
@@ -19,9 +20,9 @@ interface ConversationListProps {
 }
 
 export function ConversationList({ search, activeId }: ConversationListProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
-  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useChatConversations();
+  const { data, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useChatConversations();
 
   const sentinelRef = useInfiniteScroll(fetchNextPage, hasNextPage && !isFetchingNextPage);
 
@@ -46,6 +47,8 @@ export function ConversationList({ search, activeId }: ConversationListProps) {
     );
   }
 
+  if (isError && conversations.length === 0) return <ListError onRetry={() => refetch()} />;
+
   if (conversations.length === 0) {
     return (
       <Empty className="border-0">
@@ -69,7 +72,7 @@ export function ConversationList({ search, activeId }: ConversationListProps) {
           params={{ conversationId: conversation.id }}
           aria-current={conversation.id === activeId ? "page" : undefined}
           className={cn(
-            "flex items-center gap-3 rounded-lg p-2.5 transition-colors hover:bg-muted",
+            "flex items-center gap-3 rounded-lg p-2.5 transition-colors [contain-intrinsic-size:auto_68px] [content-visibility:auto] hover:bg-muted",
             conversation.id === activeId && "bg-muted",
           )}
         >
@@ -85,7 +88,7 @@ export function ConversationList({ search, activeId }: ConversationListProps) {
               <span className="truncate font-semibold">{conversation.otherUser?.name ?? t("chat:deletedUser")}</span>
               {conversation.lastMessageAt && (
                 <time className="shrink-0 text-xs text-muted-foreground" dateTime={conversation.lastMessageAt}>
-                  {formatDistanceToNow(new Date(conversation.lastMessageAt), { addSuffix: true })}
+                  {formatRelativeTime(conversation.lastMessageAt, i18n.language)}
                 </time>
               )}
             </div>

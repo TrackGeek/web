@@ -1,7 +1,7 @@
 import { type MarkdownComponents, Markdown as TanStackMarkdown } from "@tanstack/markdown/react";
 import { Link } from "@tanstack/react-router";
 import { memo } from "react";
-import { cn } from "@/lib/utils";
+import { cn, safeExternalUrl } from "@/lib/utils";
 import { internalAnilistPath } from "@/lib/utils/anilist-links";
 import { autolinksExtension } from "@/lib/utils/markdown-autolinks";
 
@@ -22,7 +22,12 @@ const components: MarkdownComponents = {
     }
 
     return (
-      <a href={href} target="_blank" rel="noopener noreferrer nofollow" className={linkClassName}>
+      <a
+        href={safeExternalUrl(href) ?? "#"}
+        target="_blank"
+        rel="noopener noreferrer nofollow"
+        className={linkClassName}
+      >
         {children}
       </a>
     );
@@ -85,7 +90,7 @@ export const Markdown = memo(function Markdown({ children, className }: { childr
   return (
     <div
       className={cn(
-        "text-sm text-foreground/90 leading-relaxed [&>*:first-child]:mt-0 [&>*:last-child]:mb-0",
+        "text-sm text-foreground/90 leading-relaxed wrap-anywhere [&>*:first-child]:mt-0 [&>*:last-child]:mb-0",
         className,
       )}
     >

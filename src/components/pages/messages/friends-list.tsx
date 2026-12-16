@@ -2,6 +2,7 @@ import { Icon } from "@iconify/react";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { ListError } from "@/components/shared/list-error";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -19,7 +20,7 @@ export function FriendsList({ search, onStarted }: FriendsListProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
-  const { data, isLoading } = useChatFriends();
+  const { data, isLoading, isError, refetch } = useChatFriends();
   const startConversation = useStartChatConversation();
 
   const term = search.trim().toLowerCase();
@@ -53,6 +54,8 @@ export function FriendsList({ search, onStarted }: FriendsListProps) {
       </div>
     );
   }
+
+  if (isError) return <ListError onRetry={() => refetch()} />;
 
   if (friends.length === 0) {
     return (

@@ -2,6 +2,7 @@ import { Icon } from "@iconify/react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ListGroupItem } from "@/components/pages/details/list";
+import { ListError } from "@/components/shared/list-error";
 import { SearchInput } from "@/components/shared/search-input";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -42,11 +43,13 @@ export function UserListsTab({ userId, isOwner }: { userId: string; isOwner: boo
       <SearchInput value={searchQuery} onChange={setSearchQuery} />
 
       {listsQuery.isLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {Array.from({ length: 6 }).map((_, index) => (
             <ListSkeleton key={index} />
           ))}
         </div>
+      ) : listsQuery.isError ? (
+        <ListError onRetry={() => listsQuery.refetch()} />
       ) : groups.length === 0 ? (
         <Empty className="border-0">
           <EmptyHeader>
@@ -58,7 +61,7 @@ export function UserListsTab({ userId, isOwner }: { userId: string; isOwner: boo
           </EmptyHeader>
         </Empty>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {groups.map((group) => (
             <ListGroupItem key={group.key} group={group} editable={isOwner} />
           ))}
@@ -68,7 +71,7 @@ export function UserListsTab({ userId, isOwner }: { userId: string; isOwner: boo
       <div ref={sentinelRef} />
 
       {listsQuery.isFetchingNextPage && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {Array.from({ length: 3 }).map((_, index) => (
             <ListSkeleton key={index} />
           ))}
@@ -80,16 +83,17 @@ export function UserListsTab({ userId, isOwner }: { userId: string; isOwner: boo
 
 function ListSkeleton() {
   return (
-    <div className="bg-linear-to-br from-muted/50 to-muted p-4 rounded-xl border border-border flex flex-col gap-2">
-      <div className="flex -space-x-3">
-        <Skeleton className="aspect-video w-24 rounded-md" />
-        <Skeleton className="aspect-video w-24 rounded-md" />
-        <Skeleton className="aspect-video w-24 rounded-md" />
-      </div>
-      <Skeleton className="h-5 w-2/3" />
-      <div className="flex items-center gap-2 mt-1">
-        <Skeleton className="size-6 rounded-full" />
-        <Skeleton className="h-4 w-24" />
+    <div className="bg-card p-3 rounded-xl border shadow-sm flex flex-col gap-4">
+      <Skeleton className="h-40 w-full rounded-lg" />
+      <div className="flex flex-col gap-3 px-1 pb-1">
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-5 w-2/3" />
+          <Skeleton className="h-4 w-20" />
+        </div>
+        <div className="flex items-center gap-2 border-t border-border/50 pt-3">
+          <Skeleton className="size-6 rounded-full" />
+          <Skeleton className="h-4 w-24" />
+        </div>
       </div>
     </div>
   );

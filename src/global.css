@@ -63,6 +63,10 @@
   --color-input: var(--color-malachite-800);
 }
 
+@theme {
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
 :root {
   --radius: 0.625rem;
   --card-foreground: oklch(0.985 0 0);
@@ -338,4 +342,78 @@
 
 .driver-popover.tg-tour .driver-popover-close-btn {
   color: var(--color-muted-foreground);
+}
+
+@keyframes tg-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+}
+
+@keyframes tg-pop-spring {
+  0% {
+    opacity: 0;
+    transform: scale(0.8) rotate(-6deg);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(1.08) rotate(1deg);
+  }
+
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+
+@keyframes tg-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes tg-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.tg-pop {
+  animation: tg-pop 260ms var(--ease-out-strong) both;
+}
+
+.tg-toast-icon {
+  animation: tg-pop-spring 450ms var(--ease-out-strong) both;
+}
+
+.tg-message-in {
+  animation: tg-rise 150ms var(--ease-out-strong) both;
+}
+
+[data-slot="empty"] > * {
+  animation: tg-rise 300ms var(--ease-out-strong) both;
+}
+
+[data-slot="empty"] > :nth-child(2) {
+  animation-delay: 40ms;
+}
+
+[data-slot="empty"] > :nth-child(3) {
+  animation-delay: 80ms;
+}
+
+[data-slot="empty"] > :nth-child(n + 4) {
+  animation-delay: 120ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tg-pop,
+  .tg-toast-icon,
+  .tg-message-in,
+  [data-slot="empty"] > * {
+    animation-name: tg-fade;
+    animation-duration: 150ms;
+  }
 }

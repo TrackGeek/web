@@ -2,7 +2,8 @@ import { Icon } from "@iconify/react";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import type { ApiTypes } from "@/lib/api";
-import { cn } from "@/lib/utils";
+import { cn, cssUrl } from "@/lib/utils";
+import { formatCount } from "@/lib/utils/date";
 import { Button } from "../../ui/button";
 import { CardEpisodeProgress } from "./episode-progress";
 import { CardReadingProgress } from "./reading-progress";
@@ -34,7 +35,7 @@ interface CardProps {
 }
 
 export function CardItem(item: CardProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const imageURL =
     (item.imageURL ?? null)?.replace(
@@ -56,7 +57,7 @@ export function CardItem(item: CardProps) {
             "absolute inset-0 bg-cover bg-center transition-all duration-300 group-hover:opacity-80",
             item.isAdult && "blur-md group-hover:blur-none",
           )}
-          style={{ backgroundImage: `url("${imageURL}")` }}
+          style={{ backgroundImage: cssUrl(imageURL) }}
         />
 
         <Link to={item.url} aria-label={item.title} className="absolute inset-0" />
@@ -99,7 +100,7 @@ export function CardItem(item: CardProps) {
         {hasScore && (
           <span className="pointer-events-none absolute top-1 left-1 flex items-center gap-0.5 rounded-md bg-black/75 px-1.5 py-0.5 text-xs font-medium tabular-nums text-white backdrop-blur-xs">
             <Icon icon="lucide:star" className="size-3 text-yellow-400" />
-            {item.userScore}
+            {formatCount(item.userScore, i18n.language)}
           </span>
         )}
 
@@ -131,7 +132,7 @@ export function CardItem(item: CardProps) {
             {hasHours && (
               <span className="flex items-center gap-0.5 rounded-md bg-black/70 px-1 py-0.5 text-[10px] font-medium tabular-nums text-white backdrop-blur-xs">
                 <Icon icon="lucide:clock" className="size-2.5" />
-                {item.hoursPlayed}h
+                {formatCount(item.hoursPlayed, i18n.language, true)}h
               </span>
             )}
           </div>

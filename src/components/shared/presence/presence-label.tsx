@@ -1,4 +1,4 @@
-import { format, isToday, isYesterday } from "date-fns";
+import { isToday, isYesterday } from "date-fns";
 import { useTranslation } from "react-i18next";
 import type { ApiTypes } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -9,7 +9,7 @@ interface PresenceLabelProps {
 }
 
 export function PresenceLabel({ presence, className }: PresenceLabelProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   if (!presence || "hidden" in presence) return null;
 
@@ -24,13 +24,16 @@ export function PresenceLabel({ presence, className }: PresenceLabelProps) {
   if (!presence.lastSeenAt) return null;
 
   const lastSeen = new Date(presence.lastSeenAt);
-  const time = format(lastSeen, "HH:mm");
+  const time = lastSeen.toLocaleTimeString(i18n.language, { hour: "2-digit", minute: "2-digit" });
 
   const label = isToday(lastSeen)
     ? t("chat:lastSeen.today", { time })
     : isYesterday(lastSeen)
       ? t("chat:lastSeen.yesterday", { time })
-      : t("chat:lastSeen.date", { date: format(lastSeen, "MMM d"), time });
+      : t("chat:lastSeen.date", {
+          date: lastSeen.toLocaleDateString(i18n.language, { month: "short", day: "numeric" }),
+          time,
+        });
 
   return <span className={cn("text-xs text-muted-foreground", className)}>{label}</span>;
 }

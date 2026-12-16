@@ -1,13 +1,14 @@
 import { Icon } from "@iconify/react";
 import { Link } from "@tanstack/react-router";
-import { Image } from "@unpic/react";
 import { useTranslation } from "react-i18next";
 import { FollowButton } from "@/components/pages/user/follow-button";
+import { AvatarPicture } from "@/components/shared/avatar-picture";
 import { ErrorComponent } from "@/components/shared/error.tsx";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar } from "@/components/ui/avatar";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSearchUsers } from "@/hooks/user";
+import { getInitialsFromName } from "@/lib/utils";
 import { useInfiniteScroll } from "@/lib/utils/useInfiniteScroll.ts";
 
 function UserSkeleton() {
@@ -58,19 +59,18 @@ export function UserSearchResults({ query }: { query: string }) {
       {!isLoading && !isError && users.length > 0 && (
         <div className="flex flex-col gap-3">
           {users.map((user) => (
-            <div key={user.id} className="flex items-center gap-3">
+            <div
+              key={user.id}
+              className="flex items-center gap-3 [contain-intrinsic-size:auto_40px] [content-visibility:auto]"
+            >
               <Avatar className="size-9 shrink-0 border border-border/50">
-                {user.profile?.avatarUrl ? (
-                  <Image
-                    className="aspect-square size-full"
-                    src={user.profile.avatarUrl}
-                    width={36}
-                    height={36}
-                    alt={user.username}
-                  />
-                ) : (
-                  <AvatarFallback>{(user.username || "?").charAt(0).toUpperCase()}</AvatarFallback>
-                )}
+                <AvatarPicture
+                  src={user.profile?.avatarUrl}
+                  width={36}
+                  height={36}
+                  alt={user.username}
+                  fallback={getInitialsFromName(user.username || "?")}
+                />
               </Avatar>
 
               <div className="min-w-0 flex-1 flex flex-col">

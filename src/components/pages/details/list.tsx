@@ -23,9 +23,10 @@ export function ListItem({ list, editable = false }: ListItemProps) {
 interface ListGroupItemProps {
   group: ApiTypes.ListGroup;
   editable?: boolean;
+  hideUser?: boolean;
 }
 
-export function ListGroupItem({ group, editable = false }: ListGroupItemProps) {
+export function ListGroupItem({ group, editable = false, hideUser = false }: ListGroupItemProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
@@ -62,18 +63,20 @@ export function ListGroupItem({ group, editable = false }: ListGroupItemProps) {
             </p>
           </div>
 
-          <div className="flex items-center gap-2 border-t border-border/50 pt-3">
-            <Avatar size="sm">
-              <AvatarPicture
-                src={first.user.profile?.avatarUrl}
-                width={24}
-                height={24}
-                alt={first.user.name}
-                fallback={getInitialsFromName(first.user.name)}
-              />
-            </Avatar>
-            <p className="line-clamp-1 text-sm font-medium text-muted-foreground">{first.user.name}</p>
-          </div>
+          {!hideUser && (
+            <div className="flex items-center gap-2 border-t border-border/50 pt-3">
+              <Avatar size="sm">
+                <AvatarPicture
+                  src={first.user.profile?.avatarUrl}
+                  width={24}
+                  height={24}
+                  alt={first.user.name}
+                  fallback={getInitialsFromName(first.user.name)}
+                />
+              </Avatar>
+              <p className="line-clamp-1 text-sm font-medium text-muted-foreground">{first.user.name}</p>
+            </div>
+          )}
         </div>
       </button>
 

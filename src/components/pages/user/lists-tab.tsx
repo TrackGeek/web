@@ -63,7 +63,7 @@ export function UserListsTab({ userId, isOwner }: { userId: string; isOwner: boo
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {groups.map((group) => (
-            <ListGroupItem key={group.key} group={group} editable={isOwner} />
+            <ListGroupItem key={group.key} group={group} editable={isOwner} hideUser />
           ))}
         </div>
       )}
